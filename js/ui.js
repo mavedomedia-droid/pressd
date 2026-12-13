@@ -25,7 +25,7 @@ window.PRESSD_CONFIG = {
   SITE_URL: 'https://pressdhub.com/',
 
   /* ---- Backend ---------------------------------------------------------- */
-  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyoNjiNQQxPYNN7Qgp8sJ7dZhyrSiLhcZ3-GF0sbfW5Jq7Y0EIHRwsWfICCRyMTd6th/exec',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzTo0_Vhwj6l9ttZtXjgjXTiWSjQUT-WYpoE0rSz8_n5iF6-p-zQfshDMQFDtLoFix_/exec',
 
   /* ---- Tracking --------------------------------------------------------- */
   GTM_ID: 'GTM-NK68TBMQ',
