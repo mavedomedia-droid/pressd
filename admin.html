@@ -622,6 +622,84 @@
   @media (max-width: 760px) { .fz-rrow { grid-template-columns: 1fr; gap: 4px; } }
   .fz-rrow a { color: var(--brand-primary); text-decoration: underline; }
   .fz-actions { padding: 12px 18px; display: flex; gap: 8px; flex-wrap: wrap; background: var(--brand-cream); }
+  /* ============ [v5.1] quicker + phone-first ============ */
+  .table th { position: static; }                       /* the sticky header sat on top of the first order */
+  .search-row { margin: 0 0 12px; }
+  .search-row .search-input { width: 100%; max-width: 420px; padding: 11px 16px; }
+  .cta-wrap { display: flex; align-items: center; gap: 6px; }
+  .qa { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; display: grid; place-items: center; color: var(--brand-primary); background: var(--brand-cream-deep); text-decoration: none; }
+  .qa:hover { background: var(--brand-accent); }
+  .stat.go { cursor: pointer; } .stat.go:hover { border-color: var(--brand-primary); }
+  .when { color: var(--brand-primary); font-weight: 600; }
+  .quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 16px; }
+  .quick-row a, .quick-row span { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; border-radius: var(--r-pill); background: #fff; border: 1px solid var(--brand-line); color: var(--brand-primary); font-size: 13px; font-weight: 600; text-decoration: none; }
+  .quick-row a:hover { border-color: var(--brand-primary); }
+  .quick-row span { opacity: .45; }
+  #drawer-title small { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--brand-muted); letter-spacing: .02em; margin-top: 2px; }
+  .bnav { display: none; }
+  .tb-icon { display: none; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
+  @media (max-width: 720px) {
+    body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+    .topbar { padding: 10px 14px; }
+    .topbar-brand { white-space: nowrap; }
+    .topbar-actions { gap: 8px; }
+    #last-updated, #fz-open, #subs-open, #support-open { display: none; }
+    .topbar-actions #refresh-btn .tb-label { display: none; }
+    .topbar-actions #refresh-btn .tb-icon { display: inline; }
+    .topbar-actions #refresh-btn { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
+    .topbar-actions button { padding: 9px 14px; }
+    .app { padding: 14px 14px 24px; }
+    .page-head { margin-bottom: 12px; }
+    .page-head h2 { font-size: 20px; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .stat { padding: 10px 12px; }
+    .stat-label { font-size: 10px; }
+    .stat-value { font-size: 20px; margin-top: 2px; }
+    .search-row .search-input { max-width: none; }
+    .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-pill { padding: 9px 14px; flex-shrink: 0; }
+
+    /* Orders become cards */
+    .table-wrap { background: transparent; border: none; border-radius: 0; overflow: visible; }
+    .table-scroll { overflow: visible; }
+    .table, .table tbody { display: block; min-width: 0; }
+    .table thead { display: none; }
+    .table tbody tr { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "cust stage" "id id" "cta cta"; gap: 4px 10px; background: #fff; border: 1px solid var(--brand-line); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+    .table tbody td { display: block; padding: 0; border: none; background: transparent !important; }
+    .table tbody td:nth-child(1) { grid-area: id; }
+    .table tbody td:nth-child(2) { grid-area: cust; min-width: 0; }
+    .table tbody td:nth-child(3) { grid-area: stage; display: block; text-align: right; }
+    .table tbody td:nth-child(4) { grid-area: cta; margin-top: 8px; min-width: 0; }
+    .table tbody td:nth-child(n+5) { display: none; }
+    .table tbody td[colspan] { grid-column: 1 / -1; }
+    .customer-name { font-size: 15px; }
+    .customer-meta { font-size: 13px; }
+    .order-id { font-size: 11px; color: var(--brand-muted); }
+    .cta-wrap { gap: 8px; }
+    .cta-wrap .cta-btn { flex: 1; justify-content: center; padding: 12px 14px; font-size: 14px; white-space: normal; text-align: center; }
+    .cta-wrap .cta-text { flex: 1; }
+    .qa { width: 44px; height: 44px; flex-basis: 44px; }
+
+    /* Drawer and pop-ups use the full screen and sit at the bottom, in thumb reach */
+    .drawer { max-width: none; }
+    .drawer-head { padding: 14px 16px; }
+    .drawer-body { padding: 16px 16px 40px; }
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .modal, .modal.wide { max-width: none; border-radius: 20px 20px 0 0; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); max-height: 90vh; }
+    .modal-actions { flex-direction: column-reverse; }
+    .modal-actions .btn { width: 100%; padding: 14px; }
+    .subs-sum { gap: 6px; } .subs-sum div { padding: 10px; } .subs-sum b { font-size: 16px; } .subs-sum span { font-size: 9px; }
+    .toast { left: 14px; right: 14px; bottom: calc(80px + env(safe-area-inset-bottom)); max-width: none; }
+
+    /* Bottom bar */
+    .bnav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid var(--brand-line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+    .bnav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; font-size: 11px; font-weight: 600; color: var(--brand-muted); position: relative; min-height: 52px; }
+    .bnav button.on { color: var(--brand-primary); }
+    .bnav .count-dot { position: absolute; top: 2px; left: 50%; margin-left: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -646,7 +724,7 @@
       <button id="fz-open" class="frenzy-btn">Dispatch Frenzy</button>
       <button id="subs-open">Subscriptions</button>
       <button id="support-open">Support <span id="support-count" class="count-dot hidden">0</span></button>
-      <button id="refresh-btn">Refresh</button>
+      <button id="refresh-btn" aria-label="Refresh"><span class="tb-label">Refresh</span><span class="tb-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></span></button>
       <button id="logout-btn">Log out</button>
     </div>
   </div>
@@ -666,8 +744,10 @@
       <div class="stat"><div class="stat-label">Outstanding</div><div class="stat-value warn" id="s-outstanding">—</div></div>
     </div>
 
+    <div class="search-row"><input type="search" class="search-input" id="search-input" placeholder="Search name, phone, email, order ID or area" aria-label="Search orders" /></div>
     <div class="filters">
       <button class="filter-pill has-action" data-filter="needs_action">Needs action <span class="count" id="f-needs-action">0</span></button>
+      <button class="filter-pill" data-filter="today">Today <span class="count" id="f-today">0</span></button>
       <button class="filter-pill active" data-filter="all">All <span class="count" id="f-all">0</span></button>
       <button class="filter-pill" data-filter="awaiting_payment">Awaiting payment <span class="count" id="f-unpaid">0</span></button>
       <button class="filter-pill" data-filter="pickup_scheduled">Scheduled <span class="count" id="f-scheduled">0</span></button>
@@ -676,7 +756,6 @@
       <button class="filter-pill" data-filter="out_for_delivery">Out for delivery <span class="count" id="f-ofd">0</span></button>
       <button class="filter-pill" data-filter="delivered">Delivered <span class="count" id="f-delivered">0</span></button>
       <button class="filter-pill" data-filter="cancelled">Cancelled <span class="count" id="f-cancelled">0</span></button>
-      <input type="search" class="search-input" id="search-input" placeholder="Search by order ID, name, email, area…" />
     </div>
 
     <div class="table-wrap">
@@ -701,6 +780,13 @@
     </div>
   </div>
 </div>
+
+<nav class="bnav" aria-label="Admin sections">
+  <button class="on" data-bnav="orders"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Orders</button>
+  <button data-bnav="fz-open"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Dispatch</button>
+  <button data-bnav="support-open"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Support<span id="bnav-support" class="count-dot hidden">0</span></button>
+  <button data-bnav="subs-open"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Plans</button>
+</nav>
 
 <!-- DETAIL DRAWER -->
 
@@ -1217,6 +1303,7 @@
     $('#f-ofd').textContent = counts.out_for_delivery;
     $('#f-delivered').textContent = counts.delivered;
     $('#f-cancelled').textContent = counts.cancelled;
+    $('#f-today').textContent = allOrders.filter(isTodayOrder).length;
 
     // Visual hint: dim the "Needs action" pill when count is 0
     const naPill = $('.filter-pill[data-filter="needs_action"]');
@@ -1230,6 +1317,9 @@
 
     if (activeFilter === 'needs_action') {
       rows = rows.filter(o => nextCtaFor(o).available);
+    } else if (activeFilter === 'today') {
+      const W = { morning: 0, afternoon: 1, evening: 2 };
+      rows = rows.filter(isTodayOrder).sort((a, b) => (W[a.pickupWindow] ?? 9) - (W[b.pickupWindow] ?? 9));
     } else if (activeFilter !== 'all') {
       rows = rows.filter(o => stageOf(o) === activeFilter);
     }
@@ -1239,7 +1329,9 @@
         (o.orderId || '').toLowerCase().includes(search) ||
         (o.name || '').toLowerCase().includes(search) ||
         (o.email || '').toLowerCase().includes(search) ||
-        (o.area || '').toLowerCase().includes(search)
+        (o.area || '').toLowerCase().includes(search) ||
+        (o.pickupAddress || '').toLowerCase().includes(search) ||
+        (search.replace(/\D/g, '').length >= 4 && (String(o.phoneWhatsapp || '') + ' ' + String(o.phoneCall || '')).replace(/\D/g, '').includes(search.replace(/\D/g, '').replace(/^234/, '').replace(/^0/, '')))
       );
     }
 
@@ -1273,10 +1365,10 @@
             <td><span class="order-id">${escapeHtml(o.orderId)}</span></td>
             <td>
               <div class="customer-name">${escapeHtml(o.name || '—')}${tagsFor(o)}</div>
-              <div class="customer-meta">${escapeHtml(o.area || '')} · ${fmtWindow(o.pickupWindow)}</div>
+              <div class="customer-meta">${escapeHtml(o.area || '')} · ${fmtWindow(o.pickupWindow)}${whenLine(o)}</div>
             </td>
             <td class="col-hide-sm"><span class="badge ${meta.cls}">${meta.label}</span></td>
-            <td class="cta-cell">${ctaHtml}</td>
+            <td class="cta-cell"><div class="cta-wrap">${ctaHtml}${contactLinks(o)}</div></td>
             <td class="col-num col-hide-sm">${upfront}</td>
             <td class="col-num col-hide-sm">${laundryCost}</td>
             <td class="col-num col-hide-sm">${diff.html}</td>
@@ -1291,7 +1383,7 @@
     body.querySelectorAll('tr').forEach(tr => {
       tr.addEventListener('click', e => {
         // CTA buttons handle themselves
-        if (e.target.closest('[data-cta-action]')) return;
+        if (e.target.closest('[data-cta-action], .qa')) return;
         openDrawer(tr.dataset.orderId);
       });
     });
@@ -1304,6 +1396,31 @@
         if (o) triggerAction(action, o);
       });
     });
+  }
+
+  /* [v5.1] helpers for the quicker list */
+  function lagosDay(d) { try { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }); } catch (e) { return ''; } }
+  function isTodayOrder(o) {
+    const t = lagosDay(Date.now()), s = stageOf(o);
+    if (s === 'cancelled' || s === 'delivered') return false;
+    if (s === 'out_for_delivery') return true;
+    if (s === 'pickup_scheduled' && o.pickupScheduledFor && lagosDay(o.pickupScheduledFor) === t) return true;
+    if (o.deliveryScheduledFor && lagosDay(o.deliveryScheduledFor) === t) return true;
+    if (o.roundStartsAt && lagosDay(o.roundStartsAt) === t) return true;
+    return false;
+  }
+  function whenLine(o) {
+    const s = stageOf(o), t = lagosDay(Date.now());
+    const label = d => lagosDay(d) === t ? 'today' : fmtDateOnly(d);
+    if (s === 'pickup_scheduled' && o.pickupScheduledFor) return ' · <span class="when">Pickup ' + label(o.pickupScheduledFor) + '</span>';
+    if (s === 'pickup_paid' && o.requestedPickupDate) return ' · <span class="when">Asked for ' + label(o.requestedPickupDate + 'T12:00:00+01:00') + '</span>';
+    if ((s === 'order_ready' || s === 'out_for_delivery') && o.deliveryScheduledFor) return ' · <span class="when">Delivery ' + label(o.deliveryScheduledFor) + '</span>';
+    return '';
+  }
+  function contactLinks(o) {
+    const wa = cleanPhone(o.phoneWhatsapp), call = cleanPhone(o.phoneCall || o.phoneWhatsapp), nm = escapeHtml(o.name || 'customer');
+    return (wa ? `<a class="qa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${nm}" title="WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35M12.05 21.78a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.49A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.42"/></svg></a>` : '') +
+      (call ? `<a class="qa" href="tel:+${call}" aria-label="Call ${nm}" title="Call"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>` : '');
   }
 
   /* [v5] small tags: Prime, code, review stars */
@@ -1351,7 +1468,7 @@
     const o = allOrders.find(x => x.orderId === orderId);
     if (!o) return;
     activeOrderId = orderId;
-    $('#drawer-title').textContent = o.orderId;
+    $('#drawer-title').innerHTML = escapeHtml(o.name || o.orderId) + '<small>' + escapeHtml(o.orderId) + '</small>';
     $('#drawer-body').innerHTML = drawerHtml(o);
     $('#drawer').classList.add('active');
     $('#drawer-overlay').classList.add('active');
@@ -1422,6 +1539,12 @@
         ${o.subscriptionId ? '<span class="badge b-info">Prime · ' + escapeHtml(o.subscriptionId) + '</span>' : ''}
         ${o.discountCode ? '<span class="badge b-muted">Code ' + escapeHtml(o.discountCode) + '</span>' : ''}
         ${o.referralCode ? '<span class="badge b-muted">Referred · ' + escapeHtml(o.referralCode) + '</span>' : ''}
+      </div>
+
+      <div class="quick-row">
+        ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35M12.05 21.78a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.49A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.42"/></svg> WhatsApp</a>` : '<span>WhatsApp</span>'}
+        ${callNum ? `<a href="tel:+${callNum}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Call</a>` : '<span>Call</span>'}
+        ${mapsLink ? `<a href="${mapsLink}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Map</a>` : '<span>Map</span>'}
       </div>
 
       <div class="drawer-cta">
@@ -1499,7 +1622,7 @@
         <div class="row"><span class="key">Scheduled for</span><span class="val">${o.pickupScheduledFor ? fmtDateOnly(o.pickupScheduledFor) : '—'}</span></div>
         ${o.roundId ? `<div class="row"><span class="key">Dispatch round</span><span class="val">${escapeHtml(o.roundLeg === 'delivery' ? 'Delivery' : 'Pickup')} · ${fmtDateOnly(o.roundStartsAt)}, ${escapeHtml(o.roundWindow)}<br><span style="font-size:12px;color:var(--brand-muted);">${o.roundResponse === 'yes' ? 'Confirmed' : o.roundResponse === 'no' ? "Can't make it" + (o.roundPreferredWindow ? ', prefers ' + escapeHtml(fmtWindow(o.roundPreferredWindow)) : '') + (o.roundCustomerNote ? ' · ' + escapeHtml(o.roundCustomerNote) : '') : 'No reply · counts as yes'}</span></span></div>` : ''}
         <div class="row"><span class="key">Picked up at</span><span class="val">${fmtDate(o.pickupDate)}</span></div>
-        <div class="row editable" data-edit-key="pickupNotes" data-edit-label="Pickup notes" data-edit-type="textarea"><span class="key">Notes</span><span class="val">${escapeHtml(o.pickupNotes) || '—'}</span></div>
+        <div class="row editable" data-edit-key="pickupNotes" data-edit-label="Pickup notes (the laundry sees these)" data-edit-type="textarea"><span class="key">Notes<br><span style="font-size:11px;">laundry sees these</span></span><span class="val">${escapeHtml(o.pickupNotes) || '—'}</span></div>
       </div>
 
       <div class="panel">
@@ -2279,6 +2402,39 @@
   $('#fz-open').addEventListener('click', fzOpen);
   $('#fz-close').addEventListener('click', fzClose);
   $$('.fz-tab').forEach(b => b.addEventListener('click', () => fzTab(b.dataset.fzTab)));
+</script>
+<script>
+  /* [v5.1] bottom bar (phones), tappable stats, quiet refresh */
+  (function () {
+    const pick = f => { const p = document.querySelector('.filter-pill[data-filter="' + f + '"]'); if (p) p.click(); };
+    document.querySelectorAll('.bnav [data-bnav]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.bnav;
+      if (id === 'orders') { closeAllModals(); if (document.getElementById('drawer').classList.contains('active')) closeDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      const el = document.getElementById(id); if (el) el.click();
+    }));
+    const src = document.getElementById('support-count'), dst = document.getElementById('bnav-support');
+    if (src && dst) new MutationObserver(() => { dst.textContent = src.textContent; dst.classList.toggle('hidden', src.classList.contains('hidden')); })
+      .observe(src, { childList: true, characterData: true, subtree: true, attributes: true });
+    [['s-action', 'needs_action'], ['s-outstanding', 'invoiced_balance_due'], ['s-count', 'all']].forEach(([id, f]) => {
+      const card = document.getElementById(id) && document.getElementById(id).closest('.stat');
+      if (card) { card.classList.add('go'); card.setAttribute('role', 'button'); card.tabIndex = 0; card.addEventListener('click', () => pick(f)); }
+    });
+
+    let lastLoad = Date.now();
+    async function quietRefresh() {
+      if (document.visibilityState !== 'visible' || !passcode || document.getElementById('app').classList.contains('hidden')) return;
+      if (document.getElementById('drawer').classList.contains('active') || document.querySelector('.modal-overlay.active')) return;
+      const fz = document.getElementById('frenzy'); if (fz && fz.classList.contains('active')) return;
+      const before = new Set(allOrders.map(o => o.orderId));
+      await loadOrders(); lastLoad = Date.now();
+      const fresh = allOrders.filter(o => !before.has(o.orderId));
+      if (before.size && fresh.length) showToast(fresh.length === 1 ? 'New booking: ' + (fresh[0].name || fresh[0].orderId) : fresh.length + ' new bookings', 'success');
+      if (typeof loadTicketCount === 'function') loadTicketCount();
+    }
+    setInterval(quietRefresh, 120000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastLoad > 60000) quietRefresh(); });
+    document.getElementById('refresh-btn').addEventListener('click', () => { lastLoad = Date.now(); if (typeof loadTicketCount === 'function') loadTicketCount(); });
+  })();
 </script>
 
 </body>
