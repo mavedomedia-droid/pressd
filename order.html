@@ -178,7 +178,7 @@
       <div class="kv"><span class="k">Paid at booking</span><span class="v" id="d-paid">—</span></div>
     </div>
 
-    <p class="help">Questions? <a data-wa>WhatsApp us</a><span class="dot">·</span><a data-mail>Email us</a></p>
+    <p class="help"><a id="help-support" href="/support.html">Get help with this order</a><span class="dot">·</span><a data-mail>Email us</a></p>
   </div>
 </main>
 
@@ -454,6 +454,11 @@
 
   fetchOrder();
 })();
+</script>
+<script>
+  /* [v5] support link carries this order */
+  (function () { var id = new URLSearchParams(location.search).get('id'); var a = document.getElementById('help-support');
+    if (id && a) a.href = '/support.html?order=' + encodeURIComponent(id); })();
 </script>
 </body>
 </html>

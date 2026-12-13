@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" content="#643C3C" />
+<title>Pressd · Your pickups</title>
+
+<meta name="robots" content="noindex,nofollow" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+<link rel="apple-touch-icon" href="/assets/icon-192.png" />
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --p: #643C3C; --p-deep: #4D2E2E; --a: #D2E6B4; --a-deep: #BAD49A;
+    --cream: #FAF6EE; --cream-deep: #F2EBDC; --ink: #2A1F1F; --muted: #7C6A6A; --line: #E8DFD4;
+    --ok: #5A8C3F; --ok-bg: #ECF5DD; --warn: #B97B0E; --warn-bg: #FEF6E7; --bad: #C44545; --bad-bg: #FCEEEE;
+    --star: #E8B547;
+    --f: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --serif: 'Fraunces', Georgia, serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+    --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --pill: 999px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; font-family: var(--f); font-size: 16px; line-height: 1.55; color: var(--ink); background: var(--cream); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, select, textarea { font-family: inherit; font-size: 16px; color: var(--ink); }
+  a { color: var(--p); }
+  em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+
+  .nav { background: var(--p); padding: 0 20px; }
+  .nav-inner { max-width: 1120px; margin: 0 auto; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo img { height: 28px; width: auto; display: block; }
+  .nav-link { color: var(--a); font-size: 14px; font-weight: 500; text-decoration: none; opacity: .85; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: 32px 20px 72px; }
+  .eyebrow { display: inline-block; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+  .pill-tag { display: inline-block; background: var(--a); color: var(--p); padding: 5px 12px; border-radius: var(--pill); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-weight: 600; font-size: 32px; line-height: 1.12; letter-spacing: -.025em; color: var(--p); margin: 0 0 12px; }
+  h2 { font-weight: 600; font-size: 19px; letter-spacing: -.01em; color: var(--p); margin: 0 0 6px; }
+  .lede { color: var(--muted); font-size: 16px; margin: 0 0 26px; }
+  .center { text-align: center; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .tiny { font-size: 13px; }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(100,60,60,.04); }
+  .card.tight { padding: 16px 18px; }
+  .card.green { background: var(--a); border-color: var(--a); color: var(--p-deep); }
+  .card.warn { background: var(--warn-bg); border-color: #F0D88A; color: #6B4C00; }
+  .card.bad { background: var(--bad-bg); border-color: #F1C9C9; color: #7A2B2B; }
+  .q { font-size: 15px; font-weight: 600; color: var(--p); margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .row:last-child { border-bottom: none; }
+  .row .k { color: var(--muted); flex-shrink: 0; }
+  .row .v { font-weight: 600; text-align: right; word-break: break-word; }
+
+  /* [v4.1] Facts: tiny label on top, value under it. Reusable on every page. */
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; }
+  .fact { min-width: 0; }
+  .fact.full { grid-column: 1 / -1; }
+  .fact-k { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .fact-v { font-size: 18px; font-weight: 600; color: var(--p); line-height: 1.3; word-break: break-word; }
+  .fact-s { font-size: 14px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .fact.lead .fact-v { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 32px; letter-spacing: -.01em; line-height: 1.1; }
+  .facts + .facts { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+  /* Pass: the plan card, dark */
+  .pass { background: var(--p); border-color: var(--p); color: var(--cream); padding: 24px 22px; position: relative; overflow: hidden; }
+  .pass::after { content: ''; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(210,230,180,.08); }
+  .pass .fact-k { color: var(--a-deep); opacity: .8; }
+  .pass .fact-v { color: var(--cream); }
+  .pass .fact-s { color: rgba(250,246,238,.7); }
+  .pass .fact.lead .fact-v { color: var(--a); }
+  .pass .facts + .facts { border-top-color: rgba(250,246,238,.14); }
+  .pass-status { position: absolute; top: 22px; right: 20px; z-index: 1; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--a); color: var(--p); padding: 4px 10px; border-radius: var(--pill); }
+  .pass-status.off { background: rgba(250,246,238,.16); color: var(--cream); }
+
+  /* Slot tiles: one per pickup */
+  .slot { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .slot:last-child { border-bottom: none; padding-bottom: 0; }
+  .slot-date { flex-shrink: 0; width: 58px; height: 62px; border-radius: 14px; background: var(--cream-deep); color: var(--p); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .slot-date .d { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .slot-date .m { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-top: 5px; opacity: .75; }
+  .slot.next .slot-date { background: var(--a); }
+  .slot.past { opacity: .5; }
+  .slot-body { flex: 1; min-width: 0; }
+  .slot-body .t { font-weight: 600; color: var(--ink); display: block; }
+  .slot-body .s { font-size: 14px; color: var(--muted); display: block; }
+  .slot-tag { font-size: 12px; font-weight: 600; color: var(--ok); }
+
+  /* Numbered how-it-works list */
+  .how { list-style: none; margin: 0; padding: 0; counter-reset: how; }
+  .how li { counter-increment: how; position: relative; padding: 0 0 14px 40px; font-size: 15px; line-height: 1.5; }
+  .how li:last-child { padding-bottom: 0; }
+  .how li::before { content: counter(how); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--cream-deep); color: var(--p); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+
+  .opts { display: grid; gap: 10px; }
+  .opts.two { grid-template-columns: 1fr 1fr; }
+  .opts.three { grid-template-columns: repeat(3, 1fr); }
+  .opt { position: relative; display: block; text-align: left; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 14px 14px; transition: border-color .15s, background .15s, box-shadow .15s; }
+  .opt:hover { border-color: var(--p); }
+  .opt.on { border-color: var(--p); background: #FFFDF8; box-shadow: 0 0 0 3px rgba(100,60,60,.08); }
+  .opt .t { font-weight: 600; font-size: 15px; color: var(--ink); display: block; }
+  .opt .s { font-size: 13px; color: var(--muted); display: block; margin-top: 2px; }
+  .opt .badge { position: absolute; top: -9px; right: 10px; background: var(--p); color: var(--a); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: var(--pill); }
+  .opt.center { text-align: center; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--p); margin-bottom: 6px; }
+  .input, select.input, textarea.input { width: 100%; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: #fff; font-size: 16px; }
+  .input:focus { outline: none; border-color: var(--p); box-shadow: 0 0 0 4px rgba(100,60,60,.08); }
+  textarea.input { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px 22px; border-radius: var(--pill); font-weight: 600; font-size: 16px; text-decoration: none; transition: background .15s, opacity .15s, transform .15s; }
+  .btn-primary { background: var(--p); color: var(--a); box-shadow: 0 8px 24px rgba(100,60,60,.12); }
+  .btn-primary:hover:not(:disabled) { background: var(--p-deep); }
+  .btn-ghost { background: transparent; color: var(--p); border: 1.5px solid var(--p); }
+  .btn-ghost:hover:not(:disabled) { background: rgba(100,60,60,.06); }
+  .btn-soft { background: var(--cream-deep); color: var(--p); }
+  .btn-danger { background: var(--bad); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-sm { width: auto; padding: 9px 16px; font-size: 14px; }
+  .stack { display: grid; gap: 10px; }
+
+  .check { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--ink); cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--p); flex-shrink: 0; }
+
+  .code-row { display: flex; gap: 8px; }
+  .code-row .input { text-transform: uppercase; }
+  .code-msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .code-msg.ok { color: var(--ok); } .code-msg.bad { color: var(--bad); }
+
+  .total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 0; margin-top: 6px; border-top: 1px dashed var(--line); }
+  .total .k { font-weight: 600; color: var(--p); }
+  .total .v { font-size: 24px; font-weight: 700; color: var(--p); letter-spacing: -.02em; }
+
+  .notice { background: var(--warn-bg); border: 1px solid #F0D88A; border-radius: var(--r-md); padding: 12px 14px; font-size: 14px; color: #6B4C00; margin: 10px 0; }
+
+  .state { text-align: center; padding: 60px 0; color: var(--muted); }
+  .spinner { width: 18px; height: 18px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+  .fade { animation: fade .3s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .done-icon { width: 72px; height: 72px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; margin: 0 auto 18px; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(140%); background: var(--p); color: var(--a); padding: 13px 20px; border-radius: var(--pill); font-size: 14px; font-weight: 500; box-shadow: 0 12px 32px rgba(100,60,60,.25); opacity: 0; transition: transform .25s, opacity .25s; z-index: 50; max-width: 92vw; text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.bad { background: var(--bad); color: #fff; }
+
+  .foot { text-align: center; font-size: 13px; color: var(--muted); margin-top: 28px; }
+  @media (max-width: 380px) { h1 { font-size: 28px; } .opts.three { grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .opt { padding: 12px 8px; } }
+</style>
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="nav-logo" aria-label="Pressd home"><img src="/assets/logo-light.png" alt="Pressd" /></a>
+  <a href="/" class="nav-link">Home</a>
+</div></nav>
+
+<div class="wrap">
+
+  <div id="loading" class="state"><span class="spinner"></span>&nbsp; Loading…</div>
+  <div id="error" class="hidden">
+    <div class="card center">
+      <h2>We couldn't open this page</h2>
+      <p class="muted small" id="error-msg"></p>
+      <a class="btn btn-ghost" id="error-help" href="/support.html">Get help</a>
+    </div>
+  </div>
+  <div id="content" class="hidden">
+    <span class="eyebrow" id="eyebrow"></span>
+    <h1 id="title"></h1>
+    <p class="lede" id="lede"></p>
+
+    <div class="card bad hidden" id="failing">
+      <h2 style="color:inherit;">Your last payment didn't go through</h2>
+      <p class="small" id="failing-text" style="margin:6px 0 14px;"></p>
+      <button class="btn btn-danger" id="pay-now">Pay now with another card</button>
+    </div>
+
+    <div class="card" id="plan-card"></div>
+
+    <div class="card" id="cal-card">
+      <h2 id="cal-title">Your pickup windows this month</h2>
+      <p class="tiny muted" id="cal-sub" style="margin:0 0 6px;"></p>
+      <div id="slots"></div>
+    </div>
+
+    <div class="card" id="prefs-card">
+      <h2>Preferences</h2>
+      <div id="reminder-prefs" class="hidden">
+        <div class="field" style="margin-top:10px;"><label for="p-freq">How often</label>
+          <select id="p-freq" class="input"><option value="1">Once a month</option><option value="2">Twice a month</option><option value="3">3 times a month</option><option value="4">4 times a month</option></select></div>
+        <div class="field"><label for="p-day">Pickup day</label><select id="p-day" class="input"></select></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="p-win">Pickup time</label><select id="p-win" class="input"></select></div>
+      <button class="btn btn-soft" id="save-prefs">Save preferences</button>
+    </div>
+
+    <div class="card" id="pause-card">
+      <h2>Need a break?</h2>
+      <p class="small muted" id="pause-text" style="margin:4px 0 14px;">Pause for up to 2 weeks. Your pickups and your next billing date move forward by the same time, so you don't lose anything.</p>
+      <div class="opts two" id="pause-btns">
+        <button class="btn btn-ghost" data-days="7" style="padding:14px 8px;">Pause 1 week</button>
+        <button class="btn btn-ghost" data-days="14" style="padding:14px 8px;">Pause 2 weeks</button>
+      </div>
+      <button class="btn btn-primary hidden" id="resume">Resume now</button>
+    </div>
+
+    <div class="card" id="cancel-card">
+      <details id="cancel-details">
+        <summary style="cursor:pointer;font-weight:600;color:var(--p);" id="cancel-summary">Cancel Pressd Prime</summary>
+        <div style="margin-top:14px;">
+          <div id="cancel-reasons-wrap">
+            <p class="q">Why are you cancelling?</p>
+            <div class="stack" id="reasons"></div>
+            <div class="field" style="margin-top:14px;"><label for="cancel-more">Is there anything we can do?</label>
+              <textarea id="cancel-more" class="input" rows="3" maxlength="1000" placeholder="Optional"></textarea></div>
+          </div>
+          <p class="tiny muted" id="cancel-note"></p>
+          <button class="btn btn-danger" id="cancel-go"></button>
+        </div>
+      </details>
+    </div>
+
+    <a class="btn btn-ghost hidden" id="resub" href="#">Resubscribe to Pressd Prime</a>
+    <p class="foot">Questions? Visit <a id="foot-help" href="/support.html">Support</a></p>
+  </div>
+</div>
+
+<div id="move-sheet" class="hidden" style="position:fixed;inset:0;background:rgba(42,31,31,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center;">
+  <div class="card fade" style="width:100%;max-width:560px;margin:0;border-radius:22px 22px 0 0;padding:24px 20px 28px;max-height:88vh;overflow:auto;">
+    <h2 id="move-title">Move pickup</h2>
+    <p class="tiny muted" id="move-sub" style="margin:0 0 14px;"></p>
+    <p class="q">Our next pickup days</p>
+    <div class="opts three" id="move-quick"></div>
+    <div class="field" style="margin-top:16px;"><label for="move-date">Or pick any day</label><input type="date" id="move-date" class="input" /></div>
+    <div id="move-off" class="hidden">
+      <div class="notice" id="move-off-text"></div>
+      <label class="check" style="margin:8px 0 14px;"><input type="checkbox" id="move-agree" /> <span>I understand</span></label>
+    </div>
+    <div class="stack" style="margin-top:6px;">
+      <button class="btn btn-primary" id="move-go" disabled>Move pickup</button>
+      <button class="btn btn-ghost" id="move-cancel">Keep it as it is</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  const CFG = window.PRESSD_CONFIG || {};   // from /js/config.js, same file every Pressd page reads
+  const API = CFG.APPS_SCRIPT_URL || '';
+  const WHATSAPP = CFG.WHATSAPP_URL || 'https://wa.me/2348162373553';
+  const params = new URLSearchParams(location.search);
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+
+  async function api(action, data) {
+    if (!API) throw new Error('Pressd is not configured on this page. Please message us on WhatsApp.');
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action: action }, data || {})),
+    });
+    const j = await res.json();
+    if (j && j.ok === false) throw new Error(String(j.error || j.message || 'Something went wrong').replace(/^Error: /, ''));
+    return j;
+  }
+  function naira(n) { return n == null || isNaN(n) ? '' : '₦' + Math.round(Number(n)).toLocaleString('en-NG'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function track(event, data) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event }, data || {})); } catch (e) {} }   // GTM is loaded by /js/ui.js
+  function setStep(step) { try { const u = new URL(location.href); u.searchParams.set('step', step); history.pushState({ step: step }, '', u); } catch (e) {} }
+  let toastT;
+  function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+  function busy(btn, on, label) {
+    if (on) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> ' + (label || 'Working'); }
+    else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+  }
+  function show(id) { ['#loading', '#error', '#content'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); }); const el = $(id); if (el) el.classList.remove('hidden'); }
+  function fail(msg) { $('#error-msg').textContent = msg || 'Something went wrong.'; show('#error'); }
+
+  /* Dates: Lagos is UTC+1 all year. 'YYYY-MM-DD' strings throughout. */
+  const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const PICKUP_DAYS = [{ key: 'tue', num: 2, label: 'Tuesday' }, { key: 'thu', num: 4, label: 'Thursday' }, { key: 'sat', num: 6, label: 'Saturday' }];
+  const WINDOWS = [{ key: 'morning', label: 'Morning', time: '8–11 AM' }, { key: 'afternoon', label: 'Afternoon', time: '12–3 PM' }, { key: 'evening', label: 'Evening', time: '4–7 PM' }];
+  function ymdParts(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : null; }
+  function dowOf(s) { const p = ymdParts(s); return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay(); }
+  function addDaysYmd(s, n) { const p = ymdParts(s); const x = new Date(Date.UTC(p[0], p[1] - 1, p[2]) + n * 864e5); return x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0'); }
+  function dayLabel(s) { const p = ymdParts(s); return p ? DAY_NAMES[dowOf(s)] + ' ' + p[2] + ' ' + MONTHS[p[1] - 1] : ''; }
+  function shortLabel(s) { const p = ymdParts(s); return p ? DAY_NAMES[dowOf(s)].slice(0, 3) + ' ' + p[2] + ' ' + MONTHS[p[1] - 1].slice(0, 3) : ''; }
+  function isPickupDayYmd(s, days) { return (days || [2, 4, 6]).indexOf(dowOf(s)) !== -1; }
+  /* [v4.1] Facts template: facts([{ k: 'Label', v: 'Value', s: 'small line', full: true, lead: true }]) */
+  function facts(items) {
+    return '<div class="facts">' + items.filter(i => i && i.v).map(i =>
+      `<div class="fact${i.full ? ' full' : ''}${i.lead ? ' lead' : ''}"><div class="fact-k">${esc(i.k)}</div><div class="fact-v">${esc(i.v)}</div>${i.s ? `<div class="fact-s">${esc(i.s)}</div>` : ''}</div>`).join('') + '</div>';
+  }
+  function winParts(k) { const w = WINDOWS.find(x => x.key === k); return w || { label: '', time: '' }; }
+  /* Plan pass for Prime: P = { planName, frequencyLabel, priceFmt, pickupDayLabel, pickupWindow, nextBilling, cardLabel, address, area, statusLabel, statusOff } */
+  function primePass(P) {
+    const w = winParts(P.pickupWindow);
+    return (P.statusLabel ? `<span class="pass-status${P.statusOff ? ' off' : ''}">${esc(P.statusLabel)}</span>` : '')
+      + facts([{ k: 'Your plan', v: P.planName, s: [P.frequencyLabel, P.priceFmt ? P.priceFmt + ' a month' : ''].filter(Boolean).join(' \u00B7 '), full: true, lead: true }])
+      + facts([
+          { k: 'Pickup day', v: P.pickupDayLabel ? P.pickupDayLabel + 's' : '' },
+          { k: 'Pickup window', v: w.label, s: w.time },
+          { k: 'Next billing', v: P.nextBilling ? shortLabel(P.nextBilling) : (P.nextBillingText || ''), s: P.nextBilling ? P.priceFmt : '' },
+          { k: 'Card', v: P.cardLabel ? P.cardLabel.replace(/ ending /, ' \u2022\u2022 ') : '' },
+          { k: 'Pickups from', v: [P.address, P.area].filter(Boolean).join(', '), full: true },
+        ]);
+  }
+  /* Slot tile: slotTile('2026-12-17', 'Morning · 8–11 AM', rightHtml, 'next') */
+  function slotTile(ymd, sub, right, cls) {
+    const p = ymdParts(ymd); if (!p) return '';
+    return `<div class="slot ${cls || ''}"><div class="slot-date"><span class="d">${p[2]}</span><span class="m">${MONTHS[p[1] - 1].slice(0, 3)}</span></div>`
+      + `<div class="slot-body"><span class="t">${DAY_NAMES[dowOf(ymd)]}</span><span class="s">${sub || ''}</span></div>${right || ''}</div>`;
+  }
+  function windowLabel(k) { const w = WINDOWS.find(x => x.key === k); return w ? w.label + ' · ' + w.time : ''; }
+
+
+  const token = params.get('t') || '';
+  let V = null, moving = null, moveTo = '';
+  const STATUS = {
+    active: 'Active', paused: 'Paused', payment_failing: 'Payment issue', cancelled: 'Cancelled',
+    pending_payment: 'Not finished', stopped: 'Reminders off', replaced: 'Replaced by Prime',
+  };
+  const REASONS = ["It's too expensive", "I don't need pickups this often", "I'm moving or travelling", 'I had a problem with the service', 'Something else'];
+
+  function render() {
+    const prime = V.type === 'prime';
+    const live = prime ? ['active', 'paused', 'payment_failing'].indexOf(V.status) !== -1 : V.status === 'active';
+    $('#eyebrow').textContent = prime ? 'Pressd Prime' : 'Pickup schedule' + ' \u00B7 ' + (STATUS[V.status] || V.status);
+    if (prime) {
+      $('#title').innerHTML = V.status === 'cancelled' ? 'Your Prime is <em>cancelled</em>' : V.status === 'paused' ? 'Your Prime is <em>paused</em>' : 'Your laundry <em>calendar</em>';
+      $('#lede').textContent = V.status === 'paused' ? 'Hi ' + V.firstName + ', you\'re paused until ' + V.pausedUntilLabel + '. Pickups and billing pick up from there.'
+        : V.status === 'cancelled' ? "Hi " + V.firstName + ", you won't be billed again. Pickups you've already paid for still happen."
+        : 'Hi ' + V.firstName + ', here are your pickups for this billing month.';
+    } else {
+      $('#title').innerHTML = V.status === 'active' ? "You're on our <em>calendar</em>" : 'Your reminders are <em>off</em>';
+      $('#lede').textContent = V.status === 'active' ? "Hi " + V.firstName + ", we'll remind you 2 days before each pickup with a link to pay the pickup fee." : 'Hi ' + V.firstName + ', we won\'t send pickup reminders. You can book any time from the Pressd site.';
+    }
+
+    // Payment problem
+    $('#failing').classList.toggle('hidden', !V.canPayNow);
+    if (V.canPayNow) $('#failing-text').textContent = 'We tried to charge ' + V.priceFmt + ' to ' + (V.cardLabel || 'your card') + '. We\'ll try again on ' + V.nextRetryLabel + '. You can pay now with a different card instead.';
+
+    // Plan card
+    const w = winParts(V.pickupWindow);
+    $('#plan-card').className = 'card' + (prime ? ' pass' : '');
+    $('#plan-card').innerHTML = prime
+      ? primePass(Object.assign({}, V, {
+          nextBilling: V.status === 'cancelled' ? '' : V.nextBilling, nextBillingText: V.status === 'cancelled' ? 'None' : '',
+          statusLabel: STATUS[V.status] || V.status, statusOff: V.status !== 'active' }))
+      : facts([{ k: 'How often', v: V.frequencyLabel, full: true, lead: true }])
+        + facts([
+            { k: 'Pickup day', v: V.pickupDayLabel ? V.pickupDayLabel + 's' : '' },
+            { k: 'Pickup window', v: w.label, s: w.time },
+            { k: 'Next pickup due', v: V.status === 'active' && V.nextDue ? shortLabel(V.nextDue) : '' },
+            { k: 'Pickups from', v: [V.address, V.area].filter(Boolean).join(', '), full: true },
+          ])
+        + (V.status === 'active' && V.rebookUrl ? `<a class="btn btn-primary" style="margin-top:20px;" href="${esc(V.rebookUrl)}">Book your next pickup now</a>` : '');
+
+    // Calendar
+    $('#cal-card').classList.toggle('hidden', !prime);
+    if (prime) {
+      $('#cal-sub').textContent = !V.slots.some(s => s.canMove) ? '' : V.status === 'cancelled' ? 'These are paid for. Tap Move to change a day, any day before ' + V.nextBillingLabel + '.' : 'Tap Move to bring a pickup earlier or push it later, any day before ' + V.nextBillingLabel + '.';
+      const slotSub = [w.label, w.time].filter(Boolean).join(' \u00B7 ');
+      const nextIdx = V.slots.findIndex(s => !s.isPast);
+      $('#slots').innerHTML = V.slots.length ? V.slots.map((s, i) => {
+        const status = s.orderId ? '<span class="slot-tag">Being arranged</span>' : s.isPast ? '<span class="tiny muted">Past</span>' : '';
+        const btn = s.canMove ? `<button class="btn btn-soft btn-sm" data-move="${s.date}">Move</button>` : status;
+        const sub = s.offDay ? 'Not a usual pickup day, we\'ll confirm' : slotSub;
+        return slotTile(s.date, esc(sub), btn, s.isPast ? 'past' : i === nextIdx ? 'next' : '');
+      }).join('') : '<p class="muted small">No pickups scheduled right now.</p>';
+      $$('[data-move]').forEach(b => b.onclick = () => openMove(b.dataset.move));
+    }
+
+    // Preferences
+    $('#prefs-card').classList.toggle('hidden', !live);
+    $('#reminder-prefs').classList.toggle('hidden', prime);
+    $('#p-win').innerHTML = WINDOWS.map(w => `<option value="${w.key}" ${w.key === V.pickupWindow ? 'selected' : ''}>${w.label} \u00B7 ${w.time}</option>`).join('');
+    $('#p-day').innerHTML = PICKUP_DAYS.map(d => `<option value="${d.key}" ${d.key === V.pickupDay ? 'selected' : ''}>${d.label}</option>`).join('');
+    $('#p-freq').value = String(V.frequency || 2);
+
+    // Pause
+    $('#pause-card').classList.toggle('hidden', !prime || ['active', 'paused'].indexOf(V.status) === -1);
+    $('#pause-btns').classList.toggle('hidden', !V.canPause);
+    $('#resume').classList.toggle('hidden', !V.canResume);
+    $('#pause-text').textContent = V.canResume ? 'You\'re paused until ' + V.pausedUntilLabel + '. Resume early if you need a pickup sooner.'
+      : V.pausedThisMonth ? "You've used this month's pause. You can pause again after " + V.nextBillingLabel + '.'
+      : "Pause for up to 2 weeks. Your pickups and your next billing date move forward by the same time, so you don't lose anything.";
+
+    // Cancel
+    $('#cancel-card').classList.toggle('hidden', !V.canCancel);
+    $('#cancel-summary').textContent = prime ? 'Cancel Pressd Prime' : 'Turn off pickup reminders';
+    $('#cancel-reasons-wrap').classList.toggle('hidden', !prime);
+    $('#cancel-go').textContent = prime ? 'Cancel my subscription' : 'Turn off reminders';
+    $('#cancel-note').textContent = prime ? "You won't be billed again. Pickups you've already paid for this month still happen unless you ask us to skip them." : '';
+    $('#reasons').innerHTML = REASONS.map((r, i) => `<label class="check"><input type="radio" name="reason" value="${esc(r)}" ${i === 0 ? '' : ''}/> <span>${esc(r)}</span></label>`).join('');
+
+    $('#resub').classList.toggle('hidden', !(prime && V.status === 'cancelled'));
+    $('#resub').href = V.resubscribeUrl;
+  }
+
+  /* ---------- Move a pickup ---------- */
+  function openMove(date) {
+    moving = date; moveTo = '';
+    $('#move-title').textContent = 'Move ' + dayLabel(date);
+    $('#move-sub').textContent = 'Pick a new day before ' + V.nextBillingLabel + '.';
+    const quick = []; let d = V.moveMin;
+    while (d <= V.moveMax && quick.length < 6) { if (isPickupDayYmd(d, V.pickupDays) && d !== date && !V.slots.some(s => s.date === d)) quick.push(d); d = addDaysYmd(d, 1); }
+    $('#move-quick').innerHTML = quick.map(q => `<button type="button" class="opt center" data-q="${q}"><span class="t">${shortLabel(q).split(' ')[0]}</span><span class="s">${shortLabel(q).split(' ').slice(1).join(' ')}</span></button>`).join('') || '<p class="tiny muted">No other pickup days left this month. Use the date picker.</p>';
+    $$('#move-quick .opt').forEach(b => b.onclick = () => chooseMove(b.dataset.q));
+    $('#move-date').min = V.moveMin; $('#move-date').max = V.moveMax; $('#move-date').value = '';
+    $('#move-off').classList.add('hidden'); $('#move-agree').checked = false; $('#move-go').disabled = true;
+    $('#move-sheet').classList.remove('hidden');
+  }
+  function chooseMove(d) {
+    moveTo = d;
+    $$('#move-quick .opt').forEach(b => b.classList.toggle('on', b.dataset.q === d));
+    const off = !isPickupDayYmd(d, V.pickupDays);
+    $('#move-off').classList.toggle('hidden', !off);
+    if (off) $('#move-off-text').textContent = 'Our pickup days are Tuesday, Thursday and Saturday. If we can come on ' + dayLabel(d) + ", we'll confirm before then. If not, we'll come on the next pickup day after it.";
+    $('#move-go').disabled = off && !$('#move-agree').checked;
+    $('#move-go').textContent = 'Move to ' + shortLabel(d);
+  }
+  $('#move-date').addEventListener('change', e => { if (e.target.value) chooseMove(e.target.value); });
+  $('#move-agree').addEventListener('change', () => { if (moveTo) $('#move-go').disabled = !$('#move-agree').checked; });
+  $('#move-cancel').addEventListener('click', () => $('#move-sheet').classList.add('hidden'));
+  $('#move-sheet').addEventListener('click', e => { if (e.target.id === 'move-sheet') $('#move-sheet').classList.add('hidden'); });
+  $('#move-go').addEventListener('click', async () => {
+    const btn = $('#move-go'); busy(btn, true, 'Moving');
+    try {
+      V = await api('moveSlot', { t: token, from: moving, to: moveTo, acceptOffDay: $('#move-agree').checked });
+      $('#move-sheet').classList.add('hidden'); render(); toast('Pickup moved to ' + dayLabel(moveTo));
+      track('prime_slot_moved', {});
+    } catch (e) { toast(e.message, true); }
+    busy(btn, false);
+  });
+
+  /* ---------- Other actions ---------- */
+  $('#save-prefs').addEventListener('click', async () => {
+    const btn = $('#save-prefs'); busy(btn, true, 'Saving');
+    try {
+      const data = { t: token, pickupWindow: $('#p-win').value };
+      if (V.type !== 'prime') { data.frequency = +$('#p-freq').value; data.pickupDay = $('#p-day').value; }
+      V = await api('updateSchedulePrefs', data); render(); toast('Saved');
+    } catch (e) { toast(e.message, true); }
+    busy(btn, false);
+  });
+  $$('#pause-btns [data-days]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('Pause for ' + (b.dataset.days === '7' ? '1 week' : '2 weeks') + '? Your pickups and billing move forward by the same time.')) return;
+    busy(b, true, 'Pausing');
+    try { V = await api('pauseSubscription', { t: token, days: +b.dataset.days }); render(); toast('Paused'); track('prime_paused', { days: +b.dataset.days }); }
+    catch (e) { toast(e.message, true); }
+    busy(b, false);
+  }));
+  $('#resume').addEventListener('click', async () => {
+    const b = $('#resume'); busy(b, true, 'Resuming');
+    try { V = await api('resumeSubscription', { t: token }); render(); toast('Welcome back'); }
+    catch (e) { toast(e.message, true); }
+    busy(b, false);
+  });
+  $('#cancel-go').addEventListener('click', async () => {
+    const prime = V.type === 'prime';
+    const reasonEl = $('input[name="reason"]:checked');
+    if (prime && !reasonEl) return toast('Tell us why you are cancelling', true);
+    const b = $('#cancel-go'); busy(b, true, prime ? 'Cancelling' : 'Turning off');
+    try {
+      V = await api('cancelSubscription', { t: token, reason: reasonEl ? reasonEl.value : '', details: $('#cancel-more').value.trim() });
+      render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      toast(prime ? 'Subscription cancelled' : 'Reminders turned off');
+      track(prime ? 'prime_cancelled' : 'reminders_stopped', { reason: reasonEl ? reasonEl.value : '' });
+      setStep(prime ? 'cancelled' : 'reminders-off');
+    } catch (e) { toast(e.message, true); }
+    busy(b, false);
+  });
+  $('#pay-now').addEventListener('click', async () => {
+    const b = $('#pay-now'); busy(b, true, 'Opening secure payment');
+    try { const r = await api('payNowNewCard', { t: token }); location.href = r.paymentLink; }
+    catch (e) { busy(b, false); toast(e.message, true); }
+  });
+
+  (async () => {
+    if (!token) return fail('This link is missing its code. Use the link from your Pressd email.');
+    try { V = await api('getManageContext', { t: token }); render(); show('#content'); }
+    catch (e) { fail(e.message); }
+  })();
+
+</script>
+</body>
+</html>

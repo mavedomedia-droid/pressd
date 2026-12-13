@@ -8,7 +8,9 @@
 <meta name="description" content="Laundry pickup and delivery in Ilupeju, Gbagada, Ikoyi, VI and across Lagos. Book in a few clicks. Pickups Tue, Thu, Sat. Back in 48 to 72 hours." />
 <meta property="og:title" content="Pressd | Laundry service in Lagos" />
 <meta property="og:description" content="Laundry picked up and delivered in a few clicks." />
-<meta property="og:image" content="/assets/icon-192.png" />
+<meta property="og:image" content="https://pressdhub.com/assets/icon-192.png" />
+<meta property="og:url" content="https://pressdhub.com/" />
+<meta property="og:type" content="website" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/assets/icon-192.png" />
@@ -468,6 +470,16 @@
     padding: var(--s-2) 0; font-size: 14px; color: var(--brand-ink);
   }
   .summary-row span:first-child { color: var(--brand-muted); }
+  .summary-row.off span:last-child { color: var(--brand-success); font-weight: 600; }
+  /* [v5] discount / referral code */
+  .code-box { margin: 0 0 var(--s-5); }
+  .code-box label { display: block; font-size: 13px; font-weight: 600; color: var(--brand-primary); margin-bottom: 6px; }
+  .code-row { display: flex; gap: 8px; }
+  .code-row input { flex: 1; min-width: 0; font-size: 16px; padding: 13px 14px; border: 1.5px solid var(--brand-line); border-radius: var(--r-sm); background: #fff; text-transform: uppercase; font-family: inherit; }
+  .code-row input:focus { outline: none; border-color: var(--brand-primary); }
+  .code-row button { padding: 0 18px; border-radius: var(--r-pill); background: var(--brand-cream-deep); color: var(--brand-primary); font-weight: 600; font-size: 15px; }
+  .code-msg { font-size: 14px; margin-top: 8px; min-height: 18px; }
+  .code-msg.ok { color: var(--brand-success); } .code-msg.bad { color: var(--brand-danger); }
   .summary-row.total {
     border-top: 1.5px dashed var(--brand-line);
     margin-top: var(--s-2); padding-top: var(--s-3);
@@ -1306,6 +1318,11 @@
         <h3 class="step-heading">Order summary</h3>
         <p class="step-sub">Check it over, then confirm your booking.</p>
         <div class="summary" id="summary-box"></div>
+        <div class="code-box">
+          <label for="i-code">Discount or referral code</label>
+          <div class="code-row"><input id="i-code" placeholder="Optional" autocomplete="off" autocapitalize="characters" /><button type="button" id="btn-code">Apply</button></div>
+          <div class="code-msg" id="code-msg"></div>
+        </div>
         <button class="btn btn-primary btn-block" id="btn-place-order"><span class="btn-label">Confirm booking</span></button>
         <div class="form-error hidden" id="order-error"></div>
         <button class="btn btn-ghost btn-block" id="btn-summary-back" style="margin-top: 12px;">Back</button>
@@ -1381,6 +1398,7 @@
       loadEnabled: false, loads: 1, careEnabled: false, careAmount: pricing.careMin,
       pickupWindow: null, pickupOnlyBilledAfter: false,
       orderId: null, paymentLink: null, accessCode: null, totalAmount: 0,
+      discount: { code: '', amount: 0, kind: '' }, credit: 0,      // [v5]
     };
   }
   resetState();
@@ -1531,6 +1549,7 @@
     Pressd.api('lookupUser', { email: email }).then(function (res) {
       if (res && res.exists && res.user) {
         state.user = res.user; state.isReturning = true;
+        state.credit = Number(res.referralCredit) || 0;                // [v5]
         $('#rt-name').textContent = (res.user.name || 'there').split(' ')[0];
         $('#rt-phone').textContent = maskPhone(res.user.phoneWhatsapp || res.user.phone);
         $('#rt-area').textContent = res.user.area || '—';
@@ -1727,6 +1746,9 @@
     if (!state.pickupWindow) return;
     buildSummary();
     showStep('summary');
+    // [v5] a code from an ad or a friend's link: fill it in and check it
+    if (pendingCode && !$('#i-code').value) { $('#i-code').value = pendingCode; checkCode(); }
+    else if ($('#i-code').value.trim()) checkCode();
   });
 
   function buildSummary() {
@@ -1737,13 +1759,54 @@
     if (state.loadEnabled) { var s = loadPriceFor(state.loads); rows.push(['Pressd Load × ' + state.loads, fmtNaira(s)]); total += s; }
     if (state.careEnabled) { rows.push(['Pressd Care (tab)', fmtNaira(state.careAmount)]); total += state.careAmount; }
     if (state.pickupOnlyBilledAfter) rows.push(['Laundry', 'Billed after sorting']);
+    // [v5] code + referral credit (the server checks both again when the order is placed)
+    var off = Math.min(state.discount.amount || 0, total);
+    if (off > 0) { rows.push([(state.discount.kind === 'referral' ? 'Code from a friend (' : 'Discount (') + esc(state.discount.code) + ')', '-' + fmtNaira(off), 'off']); total -= off; }
+    var credit = Math.min(state.credit || 0, total);
+    if (credit > 0) { rows.push(['Referral credit', '-' + fmtNaira(credit), 'off']); total -= credit; }
     rows.push(['Pickup address', esc(state.pickupAddress)]);
     rows.push(['Preferred window', Pressd.fmtWindow(state.pickupWindow) + '<br><span style="font-size:12px;opacity:.75;">We confirm your exact slot</span>']);
     $('#summary-box').innerHTML = rows.map(function (r) {
-      return '<div class="summary-row"><span>' + r[0] + '</span><span style="text-align:right;max-width:60%;">' + r[1] + '</span></div>';
+      return '<div class="summary-row' + (r[2] ? ' ' + r[2] : '') + '"><span>' + r[0] + '</span><span style="text-align:right;max-width:60%;">' + r[1] + '</span></div>';
     }).join('') + '<div class="summary-row total"><span>Total to pay</span><span class="amt">' + fmtNaira(total) + '</span></div>';
     state.totalAmount = total;
+    $('.btn-label', $('#btn-place-order')).textContent = total > 0 ? 'Confirm booking' : 'Confirm booking, nothing to pay';
   }
+
+  /* ---------------- [v5] Discount / referral code ---------------- */
+  var codeTimer = null;
+  function savedCode() {
+    var q = new URLSearchParams(location.search);
+    var c = q.get('code') || q.get('ref');
+    if (c) Pressd.store.set('pressd_code', String(c).slice(0, 30));
+    return Pressd.store.get('pressd_code') || '';
+  }
+  var pendingCode = savedCode();
+  function checkCode() {
+    var code = $('#i-code').value.trim(), msg = $('#code-msg');
+    if (!code) { state.discount = { code: '', amount: 0, kind: '' }; msg.textContent = ''; buildSummary(); return; }
+    msg.className = 'code-msg'; msg.textContent = 'Checking…';
+    var fee = pricing.pickup[state.zone];
+    var laundry = (state.loadEnabled ? loadPriceFor(state.loads) : 0) + (state.careEnabled ? state.careAmount : 0);
+    Pressd.api('validateDiscount', {
+      code: code, context: 'order', email: (state.user && state.user.email) || state.email,
+      pickupFee: fee, laundryAmount: laundry, pickupOnly: state.pickupOnlyBilledAfter,
+    }).then(function (r) {
+      state.discount = r && r.valid ? { code: r.code, amount: r.amount, kind: r.kind } : { code: '', amount: 0, kind: '' };
+      msg.className = 'code-msg ' + (r && r.valid ? 'ok' : 'bad');
+      msg.textContent = (r && r.message) || 'We could not check that code.';
+      if (r && r.valid) Pressd.track('discount_applied', { code: r.code, kind: r.kind, value: r.amount, context: 'booking' });
+      if (r && !r.valid && code.toUpperCase() === String(pendingCode).toUpperCase()) Pressd.store.set('pressd_code', '');
+      buildSummary();
+    }).catch(function () { msg.className = 'code-msg bad'; msg.textContent = 'We could not check that code. Try again.'; });
+  }
+  $('#btn-code').addEventListener('click', checkCode);
+  $('#i-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkCode(); } });
+  $('#i-code').addEventListener('input', function () {
+    clearTimeout(codeTimer);
+    if (!this.value.trim()) { state.discount = { code: '', amount: 0, kind: '' }; $('#code-msg').textContent = ''; buildSummary(); return; }
+    if (this.value.trim().length >= 4) codeTimer = setTimeout(checkCode, 700);
+  });
   $('#btn-summary-back').addEventListener('click', function () { showStep('pickup-window'); });
 
   /* ---------------- Place order ---------------- */
@@ -1765,10 +1828,17 @@
       careEnabled: state.careEnabled,
       careAmount: state.careEnabled ? state.careAmount : 0,
       pickupOnlyBilledAfter: state.pickupOnlyBilledAfter,
+      discountCode: state.discount.code || '',                         // [v5]
       attribution: Pressd.attribution(),
     }).then(function (res) {
       if (!res || !res.ok || !res.orderId) throw new Error((res && res.error) || 'Booking failed');
       state.orderId = res.orderId;
+      if (state.discount.code) Pressd.store.set('pressd_code', '');
+      if (res.paid) {                                                  // [v5] fully covered: nothing to pay
+        Pressd.track('order_created_before_payment', { order_id: res.orderId, order_total: 0, value: 0, currency: 'NGN', pickup_zone: state.zone, is_returning: state.isReturning });
+        goThankYou(res.orderId);
+        return;
+      }
       state.totalAmount = res.total;
       state.paymentLink = res.paymentLink;
       state.accessCode = res.accessCode;

@@ -784,7 +784,7 @@
         <div class="detail-row"><span class="key">Picked up</span><span class="val">${fmtDate(o.pickupDate)}</span></div>
         ${o.laundryNote ? `<div class="notes-block"><div class="notes-label">Your note to admin</div>${escapeHtml(o.laundryNote)}</div>` : ''}
         <p style="font-size:13px; color:var(--brand-muted); margin:14px 0 0; text-align:center;">
-          ${o.costStatus === 'pending_review' ? 'Admin is reviewing your submission.' : 'Customer has been invoiced. Keep working — you can mark ready as soon as the laundry is done.'}
+          ${o.costStatus === 'pending_review' ? 'Admin is reviewing your submission.' : 'Customer has been invoiced. Keep working, and mark ready as soon as the laundry is done.'}
         </p>
       </div>
     `;
@@ -796,7 +796,7 @@
         <div class="detail-row"><span class="key">Picked up</span><span class="val">${fmtDate(o.pickupDate)}</span></div>
         ${o.laundryNote ? `<div class="notes-block"><div class="notes-label">Your note to admin</div>${escapeHtml(o.laundryNote)}</div>` : ''}
         <p style="font-size:13px; color:var(--brand-muted); margin:14px 0 0; text-align:center;">
-          Customer has been billed and is yet to pay. You can keep working — mark ready when done.
+          Customer has been billed and is yet to pay. You can keep working and mark ready when done.
         </p>
         <button class="ready-btn ready-btn-trigger" data-order-id="${escapeHtml(o.orderId)}">
           <span class="btn-label">Mark ready for delivery →</span>

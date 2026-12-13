@@ -403,6 +403,39 @@
     padding: 20px;
   }
   .modal-overlay.active { display: flex; }
+  /* [v5] subscriptions + small tags */
+  .tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+  .tag-prime { background: var(--brand-primary); color: var(--brand-accent); }
+  .tag-code { background: var(--brand-accent); color: var(--brand-primary); }
+  .tag-stars { background: #FEF6E7; color: #8A5A00; }
+  .tag-low { background: var(--brand-danger-bg, #FCEEEE); color: var(--brand-danger, #C44545); }
+  .modal.wide { max-width: 760px; }
+  .count-dot { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--brand-danger, #C44545); color: #fff; font-size: 11px; font-weight: 700; margin-left: 4px; }
+  .tk-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--brand-line); border-radius: 12px; margin-bottom: 8px; cursor: pointer; font-size: 13px; }
+  .tk-row:hover { border-color: var(--brand-primary); }
+  .tk-row .nm { font-weight: 600; color: var(--brand-ink); font-size: 14px; }
+  .tk-row .meta { color: var(--brand-muted); margin-top: 3px; }
+  .tk-msg { padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .tk-msg.customer { background: var(--brand-cream-deep); margin-right: 40px; }
+  .tk-msg.pressd { background: #fff; border: 1px solid var(--brand-line); border-left: 4px solid var(--brand-primary); margin-left: 40px; }
+  .tk-msg .who { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-muted); margin-bottom: 4px; white-space: normal; }
+  .tk-photos { display: flex; gap: 8px; margin-top: 8px; white-space: normal; }
+  .tk-photos a { font-size: 12px; font-weight: 600; color: var(--brand-primary); }
+  .tk-box textarea, .tk-box input, .tk-box select { width: 100%; font-size: 16px; font-family: inherit; padding: 11px 12px; border: 1.5px solid var(--brand-line); border-radius: 10px; margin-bottom: 10px; }
+  .tk-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tk-btns button { flex: 1; min-width: 140px; }
+  .tk-resolve { background: var(--brand-cream-deep); border-radius: 12px; padding: 14px; margin-top: 14px; }
+  .subs-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 16px; }
+  .subs-sum div { background: var(--brand-cream-deep); border-radius: 12px; padding: 12px 14px; }
+  .subs-sum b { display: block; font-size: 20px; color: var(--brand-primary); }
+  .subs-sum span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--brand-muted); }
+  .sub-row { border: 1px solid var(--brand-line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 13px; }
+  .sub-row .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .sub-row .nm { font-weight: 600; color: var(--brand-ink); font-size: 14px; }
+  .sub-row .meta { color: var(--brand-muted); margin-top: 4px; line-height: 1.5; }
+  .sub-row a { color: var(--brand-primary); font-weight: 600; margin-right: 12px; }
+  .st { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--brand-cream-deep); color: var(--brand-muted); white-space: nowrap; }
+  .st.active { background: #ECF5DD; color: #3F6B2A; } .st.paused, .st.pending_payment { background: #FEF6E7; color: #8A5A00; } .st.payment_failing { background: #FCEEEE; color: #C44545; }
   .modal {
     background: #fff; border-radius: var(--r-lg);
     padding: 28px; max-width: 480px; width: 100%;
@@ -611,6 +644,8 @@
     <div class="topbar-actions">
       <span id="last-updated" style="opacity:.7;font-size:12px;"></span>
       <button id="fz-open" class="frenzy-btn">Dispatch Frenzy</button>
+      <button id="subs-open">Subscriptions</button>
+      <button id="support-open">Support <span id="support-count" class="count-dot hidden">0</span></button>
       <button id="refresh-btn">Refresh</button>
       <button id="logout-btn">Log out</button>
     </div>
@@ -728,6 +763,34 @@
 <!-- ============ MODALS ============ -->
 
 <!-- 1. Schedule pickup -->
+<!-- [v5] Support desk -->
+<div class="modal-overlay" id="support-modal">
+  <div class="modal wide">
+    <div id="support-list-view">
+      <h3>Support</h3>
+      <p class="modal-sub">Questions and problems from the support page. New ones also land in the support inbox.</p>
+      <div class="filters" style="margin-bottom:12px;" id="tk-filters">
+        <button class="filter-pill active" data-tk="open">Waiting for us</button>
+        <button class="filter-pill" data-tk="answered">Replied</button>
+        <button class="filter-pill" data-tk="resolved">Resolved</button>
+      </div>
+      <div id="support-body"></div>
+    </div>
+    <div id="support-ticket-view" class="hidden"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" data-modal-close="support-modal">Close</button></div>
+  </div>
+</div>
+
+<!-- [v5] Subscriptions -->
+<div class="modal-overlay" id="subs-modal">
+  <div class="modal wide">
+    <h3>Subscriptions</h3>
+    <p class="modal-sub">Pressd Prime plans and pickup reminder schedules. Full detail is in the Schedules tab.</p>
+    <div id="subs-body"><div style="padding:20px;text-align:center;color:var(--brand-muted);">Loading…</div></div>
+    <div class="modal-actions"><button class="btn btn-ghost" data-modal-close="subs-modal">Close</button></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="schedule-modal">
   <div class="modal">
     <h3>Schedule pickup</h3>
@@ -919,6 +982,7 @@
     $('#gate').classList.add('hidden');
     $('#app').classList.remove('hidden');
     loadOrders();
+    setTimeout(() => window.dispatchEvent(new Event('pressd-admin-ready')), 0);   // [v5] support count + email deep links
   }
 
   async function tryLogin(code) {
@@ -1208,7 +1272,7 @@
           <tr data-order-id="${escapeHtml(o.orderId)}">
             <td><span class="order-id">${escapeHtml(o.orderId)}</span></td>
             <td>
-              <div class="customer-name">${escapeHtml(o.name || '—')}</div>
+              <div class="customer-name">${escapeHtml(o.name || '—')}${tagsFor(o)}</div>
               <div class="customer-meta">${escapeHtml(o.area || '')} · ${fmtWindow(o.pickupWindow)}</div>
             </td>
             <td class="col-hide-sm"><span class="badge ${meta.cls}">${meta.label}</span></td>
@@ -1240,6 +1304,15 @@
         if (o) triggerAction(action, o);
       });
     });
+  }
+
+  /* [v5] small tags: Prime, code, review stars */
+  function tagsFor(o) {
+    let t = '';
+    if (o.subscriptionId) t += '<span class="tag tag-prime">Prime</span>';
+    if (o.discountCode || o.referralCode) t += '<span class="tag tag-code">' + escapeHtml(o.discountCode || o.referralCode) + '</span>';
+    if (o.reviewRating) t += '<span class="tag ' + (o.reviewRating <= 2 ? 'tag-low' : 'tag-stars') + '">' + o.reviewRating + '★</span>';
+    return t;
   }
 
   function computeDifference(o) {
@@ -1346,6 +1419,9 @@
         ${o.customerOrderNumber > 1 ? `<span class="badge b-info">Repeat · order #${o.customerOrderNumber}</span>` : (o.customerOrderNumber === 1 ? '<span class="badge b-muted">First order</span>' : '')}
         ${o.bookingPaymentStatus === 'paid' ? '<span class="badge b-success">Booking paid</span>' : ''}
         ${o.secondPaymentStatus === 'paid' ? '<span class="badge b-success">Balance paid</span>' : ''}
+        ${o.subscriptionId ? '<span class="badge b-info">Prime · ' + escapeHtml(o.subscriptionId) + '</span>' : ''}
+        ${o.discountCode ? '<span class="badge b-muted">Code ' + escapeHtml(o.discountCode) + '</span>' : ''}
+        ${o.referralCode ? '<span class="badge b-muted">Referred · ' + escapeHtml(o.referralCode) + '</span>' : ''}
       </div>
 
       <div class="drawer-cta">
@@ -1374,7 +1450,11 @@
         </div>
         <div style="font-size:12px;color:var(--brand-muted);margin-top:12px;line-height:1.5;">
           Pickup fee: ${fmtNaira(o.pickupFee)} · Loads: ${o.loadEnabled ? `${o.loads} (${fmtNaira(o.loadAmount)})` : '—'} · Care tab: ${o.careEnabled ? fmtNaira(o.careTabPrepaid) : '—'}<br/>
-          Toward laundry already paid: ${fmtNaira(o.additionalCostPaid)}
+          Toward laundry already paid: ${fmtNaira(o.additionalCostPaid)}${o.invoiceDiscount > 0 ? ' (includes ' + fmtNaira(o.invoiceDiscount) + ' code discount)' : ''}
+          ${o.discountAmount > 0 ? '<br/>Code ' + escapeHtml(o.discountCode || o.referralCode) + ': -' + fmtNaira(o.discountAmount) + ' at booking' : ''}
+          ${o.creditUsed > 0 ? '<br/>Referral credit used: -' + fmtNaira(o.creditUsed) : ''}
+          ${o.laundrySubmittedCost > 0 && o.laundrySubmittedCost !== o.finalLaundryCost ? '<br/>Laundry submitted ' + fmtNaira(o.laundrySubmittedCost) + ', final sent to customer ' + fmtNaira(o.finalLaundryCost) : ''}
+          ${o.paymentReminders ? '<br/>Payment reminders sent: ' + o.paymentReminders : ''}${o.balanceReminders ? '<br/>Balance reminders sent: ' + Math.min(o.balanceReminders, 2) + (o.balanceReminders > 2 ? ' · you were alerted' : '') : ''}
         </div>
         ${o.laundryNote ? `
           <div class="laundry-note">
@@ -1415,6 +1495,7 @@
           <span class="key">Window</span><span class="val">${fmtWindow(o.pickupWindow)}</span>
         </div>
         <div class="row"><span class="key">Pickup PIN</span><span class="val" style="font-family:var(--font-mono);">${escapeHtml(o.pickupPin) || '—'}</span></div>
+        ${o.requestedPickupDate ? `<div class="row"><span class="key">Customer asked for</span><span class="val">${fmtDateOnly(o.requestedPickupDate + 'T12:00:00+01:00')}${[2, 4, 6].indexOf(new Date(o.requestedPickupDate + 'T12:00:00+01:00').getDay()) === -1 ? '<br><span style="font-size:12px;color:var(--brand-warning);">Not a usual pickup day. Confirm with them.</span>' : ''}</span></div>` : ''}
         <div class="row"><span class="key">Scheduled for</span><span class="val">${o.pickupScheduledFor ? fmtDateOnly(o.pickupScheduledFor) : '—'}</span></div>
         ${o.roundId ? `<div class="row"><span class="key">Dispatch round</span><span class="val">${escapeHtml(o.roundLeg === 'delivery' ? 'Delivery' : 'Pickup')} · ${fmtDateOnly(o.roundStartsAt)}, ${escapeHtml(o.roundWindow)}<br><span style="font-size:12px;color:var(--brand-muted);">${o.roundResponse === 'yes' ? 'Confirmed' : o.roundResponse === 'no' ? "Can't make it" + (o.roundPreferredWindow ? ', prefers ' + escapeHtml(fmtWindow(o.roundPreferredWindow)) : '') + (o.roundCustomerNote ? ' · ' + escapeHtml(o.roundCustomerNote) : '') : 'No reply · counts as yes'}</span></span></div>` : ''}
         <div class="row"><span class="key">Picked up at</span><span class="val">${fmtDate(o.pickupDate)}</span></div>
@@ -1439,6 +1520,13 @@
         ${o.secondPaymentLink ? `<div class="row"><span class="key">Payment link</span><span class="val"><a href="${escapeHtml(o.secondPaymentLink)}" target="_blank" rel="noopener" style="color:var(--brand-primary);text-decoration:underline;">Open</a></span></div>` : ''}
         <div class="row"><span class="key">Second paid at</span><span class="val">${fmtDate(o.secondPaidAt)}</span></div>
       </div>
+
+      ${o.reviewRating ? `
+      <div class="panel">
+        <div class="panel-title">Review</div>
+        <div class="row"><span class="key">Rating</span><span class="val">${'★'.repeat(o.reviewRating)}${'☆'.repeat(5 - o.reviewRating)} (${o.reviewRating}/5)</span></div>
+        <div class="row"><span class="key">Comment</span><span class="val">${escapeHtml(o.reviewComment) || '<span class="muted">' + (o.reviewRating <= 2 ? 'Not asked on 1 and 2 stars' : 'None') + '</span>'}</span></div>
+      </div>` : ''}
 
       <div class="panel">
         <div class="panel-title">Source</div>
@@ -1825,6 +1913,107 @@
       if (e.target === ov) ov.classList.remove('active');
     });
   });
+  /* [v5] Subscriptions view */
+  const SUB_STATUS = { active: 'Active', paused: 'Paused', payment_failing: 'Payment failing', pending_payment: 'Not paid yet', cancelled: 'Cancelled', stopped: 'Off', replaced: 'Replaced by Prime' };
+  const DAY_NAME = { tue: 'Tuesdays', thu: 'Thursdays', sat: 'Saturdays', mon: 'Mondays', wed: 'Wednesdays', fri: 'Fridays', sun: 'Sundays' };
+  async function openSubs() {
+    $('#subs-modal').classList.add('active');
+    $('#subs-body').innerHTML = '<div style="padding:20px;text-align:center;color:var(--brand-muted);">Loading…</div>';
+    try {
+      const r = await callBackend('getAdminSchedules');
+      const live = r.schedules.filter(x => ['active', 'paused', 'payment_failing', 'pending_payment'].indexOf(x.status) !== -1);
+      const rest = r.schedules.filter(x => live.indexOf(x) === -1);
+      const row = x => {
+        const wa = cleanPhone(x.phoneWhatsapp);
+        const next = x.type === 'prime'
+          ? (x.nextBilling ? 'Bills ' + fmtDateOnly(x.nextBilling + 'T12:00:00+01:00') : '') + (x.failedAttempts ? ' · ' + x.failedAttempts + ' failed' : '') + (x.pausedUntil && x.status === 'paused' ? ' · back ' + fmtDateOnly(x.pausedUntil + 'T12:00:00+01:00') : '')
+          : (x.nextDue ? 'Next due ' + fmtDateOnly(x.nextDue + 'T12:00:00+01:00') : '');
+        return `<div class="sub-row"><div class="top"><span class="nm">${escapeHtml(x.name)} <span style="font-weight:400;color:var(--brand-muted);">· ${escapeHtml(x.area)}</span></span><span class="st ${x.status}">${SUB_STATUS[x.status] || x.status}</span></div>
+          <div class="meta">${escapeHtml(x.planName)}${x.type === 'prime' ? ' · ' + fmtNaira(x.price) + '/mo' : ' · ' + x.frequency + 'x a month'} · ${DAY_NAME[x.pickupDay] || escapeHtml(x.pickupDay)}, ${fmtWindow(x.pickupWindow)}<br>${next}${x.cancelReason ? '<br>Reason: ' + escapeHtml(x.cancelReason) : ''}</div>
+          <div style="margin-top:8px;">${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<a href="${escapeHtml(x.manageUrl)}" target="_blank" rel="noopener">Their calendar page</a></div></div>`;
+      };
+      $('#subs-body').innerHTML =
+        `<div class="subs-sum"><div><b>${r.summary.primeLive}</b><span>Prime live</span></div><div><b>${fmtNaira(r.summary.monthly)}</b><span>Prime per month</span></div><div><b>${r.summary.reminders}</b><span>Reminder schedules</span></div></div>` +
+        (live.length ? live.map(row).join('') : '<p class="modal-sub">No live subscriptions yet.</p>') +
+        (rest.length ? '<details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:600;color:var(--brand-primary);font-size:13px;">Ended (' + rest.length + ')</summary><div style="margin-top:10px;">' + rest.map(row).join('') + '</div></details>' : '');
+    } catch (e) {
+      $('#subs-body').innerHTML = '<p class="modal-sub" style="color:var(--brand-danger);">' + escapeHtml(e.message || String(e)) + '</p>';
+    }
+  }
+  document.getElementById('subs-open').addEventListener('click', openSubs);
+
+  /* [v5] Support desk */
+  let tkFilter = 'open', tkList = [], tkCurrent = null;
+  async function loadTicketCount() {
+    try { const r = await callBackend('getTickets'); tkList = r.tickets; const c = $('#support-count'); c.textContent = r.open; c.classList.toggle('hidden', !r.open); return r; } catch (e) { return null; }
+  }
+  function renderTicketList() {
+    const rows = tkList.filter(t => t.status === tkFilter);
+    $('#support-body').innerHTML = rows.length ? rows.map(t => `<div class="tk-row" data-tk-open="${escapeHtml(t.ticketId)}">
+        <div><div class="nm">${escapeHtml(t.name || t.email)}${t.isPrime ? '<span class="tag tag-prime">Prime</span>' : ''}</div>
+          <div class="meta">${escapeHtml(t.ticketId)} · ${escapeHtml(t.topic)}${t.issue ? ' · ' + escapeHtml(t.issue) : ''}${t.orderId ? ' · ' + escapeHtml(t.orderId) : ''}${t.hasPhotos ? ' · photos' : ''}</div>
+          <div class="meta" style="color:var(--brand-ink);">${escapeHtml(t.subject)}</div></div>
+        <div style="text-align:right;white-space:nowrap;" class="meta">${fmtDate(t.lastMessageAt)}<br>${t.lastFrom === 'customer' ? '<strong style="color:var(--brand-danger);">Customer wrote</strong>' : 'You replied'}</div>
+      </div>`).join('') : '<p class="modal-sub">Nothing here.</p>';
+    $$('[data-tk-open]').forEach(r => r.onclick = () => openTicket(r.dataset.tkOpen));
+  }
+  async function openSupport() {
+    $('#support-modal').classList.add('active');
+    $('#support-list-view').classList.remove('hidden'); $('#support-ticket-view').classList.add('hidden');
+    $('#support-body').innerHTML = '<p class="modal-sub">Loading…</p>';
+    await loadTicketCount(); renderTicketList();
+  }
+  $$('#tk-filters [data-tk]').forEach(b => b.onclick = () => { tkFilter = b.dataset.tk; $$('#tk-filters [data-tk]').forEach(x => x.classList.toggle('active', x === b)); renderTicketList(); });
+  function ticketHtml(t) {
+    const wa = cleanPhone(t.customerPhone);
+    const credit = t.isPrime
+      ? `<p style="font-size:13px;margin:0 0 10px;">On Prime: <strong>${fmtNaira(t.primeCreditPreview)}</strong> comes off their next billing (5%, up to ₦2,000).</p>`
+      : `<label style="font-size:12px;font-weight:600;color:var(--brand-muted);">Credit off their next pickup fee (₦)</label><input type="number" id="tk-amount" inputmode="numeric" value="${t.pickupFee || ''}" placeholder="e.g. 3500" />`;
+    return `<button class="btn btn-ghost" id="tk-back" style="width:auto;margin-bottom:12px;">← All tickets</button>
+      <h3>${escapeHtml(t.ticketId)} · ${escapeHtml(t.topic)}${t.issue ? ' · ' + escapeHtml(t.issue) : ''}</h3>
+      <p class="modal-sub">${escapeHtml(t.name)} · <a href="mailto:${escapeHtml(t.email)}">${escapeHtml(t.email)}</a>${wa ? ` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${t.orderId ? ` · <a href="#" data-tk-order="${escapeHtml(t.orderId)}">Open order ${escapeHtml(t.orderId)}</a>` : ''}${t.isPrime ? ' · Prime' : ''}
+        <br><a href="${escapeHtml(t.ticketUrl)}" target="_blank" rel="noopener">Their ticket page</a>${t.resolution ? ' · <strong>' + escapeHtml(t.resolution) + '</strong>' : ''}</p>
+      ${t.thread.map(m => `<div class="tk-msg ${m.from}"><div class="who">${m.from === 'pressd' ? 'Pressd' + (m.by ? ' · ' + escapeHtml(m.by) : '') : 'Customer'} · ${fmtDate(m.at)}</div>${escapeHtml(m.text)}${(m.photos || []).length ? '<div class="tk-photos">' + m.photos.map((p, i) => `<a href="${escapeHtml(p)}" target="_blank" rel="noopener">Photo ${i + 1}</a>`).join('') + '</div>' : ''}</div>`).join('')}
+      <div class="tk-box" style="margin-top:14px;">
+        <textarea id="tk-reply" rows="4" placeholder="Write your reply. It goes to them by email, with a button back to this ticket."></textarea>
+        <div class="tk-btns"><button class="btn btn-primary" id="tk-send">Send reply</button><button class="btn btn-ghost" id="tk-send-resolve">Reply and resolve</button></div>
+        ${t.status !== 'resolved' ? `<div class="tk-resolve"><div style="font-weight:600;color:var(--brand-primary);margin-bottom:8px;">Settle with credit</div>${credit}
+          <textarea id="tk-res-msg" rows="2" placeholder="Short note to the customer (optional)"></textarea>
+          <div class="tk-btns"><button class="btn btn-primary" id="tk-credit">Give credit and resolve</button><button class="btn btn-ghost" id="tk-nocredit">Resolve, no credit</button></div></div>` : ''}
+        <label style="display:block;font-size:12px;font-weight:600;color:var(--brand-muted);margin:14px 0 6px;">Private notes (only admin sees these)</label>
+        <textarea id="tk-notes" rows="2">${escapeHtml(t.adminNotes)}</textarea>
+        <button class="btn btn-ghost" id="tk-save-notes" style="width:auto;">Save notes</button>
+      </div>`;
+  }
+  async function openTicket(id) {
+    $('#support-list-view').classList.add('hidden');
+    const v = $('#support-ticket-view'); v.classList.remove('hidden'); v.innerHTML = '<p class="modal-sub">Loading…</p>';
+    try { tkCurrent = await callBackend('getTicketAdmin', { ticketId: id }); bindTicket(); }
+    catch (e) { v.innerHTML = '<p class="modal-sub" style="color:var(--brand-danger);">' + escapeHtml(e.message) + '</p>'; }
+  }
+  function bindTicket() {
+    const v = $('#support-ticket-view'); v.innerHTML = ticketHtml(tkCurrent);
+    $('#tk-back').onclick = openSupport;
+    const run = async (btn, action, extra, done) => {
+      btn.disabled = true;
+      try { tkCurrent = await callBackend(action, Object.assign({ ticketId: tkCurrent.ticketId }, extra)); bindTicket(); showToast(done, 'success'); loadTicketCount(); }
+      catch (e) { btn.disabled = false; showToast(e.message, 'error'); }
+    };
+    $('#tk-send').onclick = e => { const m = $('#tk-reply').value.trim(); if (!m) return showToast('Write a reply first', 'error'); run(e.target, 'adminReplyTicket', { message: m }, 'Reply sent'); };
+    $('#tk-send-resolve').onclick = e => { const m = $('#tk-reply').value.trim(); if (!m) return showToast('Write a reply first', 'error'); run(e.target, 'adminReplyTicket', { message: m, resolve: true }, 'Replied and resolved'); };
+    const cr = $('#tk-credit'); if (cr) cr.onclick = e => run(e.target, 'resolveTicket', { resolution: 'credit', amount: $('#tk-amount') ? Number($('#tk-amount').value) : 0, message: $('#tk-res-msg').value.trim() }, 'Credit sent and resolved');
+    const nc = $('#tk-nocredit'); if (nc) nc.onclick = e => run(e.target, 'resolveTicket', { resolution: 'none', message: $('#tk-res-msg').value.trim() }, 'Resolved');
+    $('#tk-save-notes').onclick = e => run(e.target, 'updateTicketNotes', { notes: $('#tk-notes').value }, 'Notes saved');
+    $$('[data-tk-order]').forEach(a => a.onclick = ev => { ev.preventDefault(); $('#support-modal').classList.remove('active'); openDrawer(a.dataset.tkOrder); });
+  }
+  document.getElementById('support-open').addEventListener('click', openSupport);
+  // Admin email links land on admin.html#ticket=T-XXXX
+  window.addEventListener('pressd-admin-ready', () => {
+    loadTicketCount();
+    const m = /ticket=([A-Z0-9-]+)/.exec(location.hash);
+    if (m) { $('#support-modal').classList.add('active'); openTicket(m[1]); }
+  });
+
   function closeAllModals() {
     $$('.modal-overlay').forEach(o => o.classList.remove('active'));
   }

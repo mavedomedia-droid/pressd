@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" content="#643C3C" />
+<title>Pressd · Request your pickup</title>
+
+<meta name="robots" content="noindex,nofollow" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+<link rel="apple-touch-icon" href="/assets/icon-192.png" />
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --p: #643C3C; --p-deep: #4D2E2E; --a: #D2E6B4; --a-deep: #BAD49A;
+    --cream: #FAF6EE; --cream-deep: #F2EBDC; --ink: #2A1F1F; --muted: #7C6A6A; --line: #E8DFD4;
+    --ok: #5A8C3F; --ok-bg: #ECF5DD; --warn: #B97B0E; --warn-bg: #FEF6E7; --bad: #C44545; --bad-bg: #FCEEEE;
+    --star: #E8B547;
+    --f: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --serif: 'Fraunces', Georgia, serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+    --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --pill: 999px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; font-family: var(--f); font-size: 16px; line-height: 1.55; color: var(--ink); background: var(--cream); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, select, textarea { font-family: inherit; font-size: 16px; color: var(--ink); }
+  a { color: var(--p); }
+  em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+
+  .nav { background: var(--p); padding: 0 20px; }
+  .nav-inner { max-width: 1120px; margin: 0 auto; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo img { height: 28px; width: auto; display: block; }
+  .nav-link { color: var(--a); font-size: 14px; font-weight: 500; text-decoration: none; opacity: .85; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: 32px 20px 72px; }
+  .eyebrow { display: inline-block; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+  .pill-tag { display: inline-block; background: var(--a); color: var(--p); padding: 5px 12px; border-radius: var(--pill); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-weight: 600; font-size: 32px; line-height: 1.12; letter-spacing: -.025em; color: var(--p); margin: 0 0 12px; }
+  h2 { font-weight: 600; font-size: 19px; letter-spacing: -.01em; color: var(--p); margin: 0 0 6px; }
+  .lede { color: var(--muted); font-size: 16px; margin: 0 0 26px; }
+  .center { text-align: center; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .tiny { font-size: 13px; }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(100,60,60,.04); }
+  .card.tight { padding: 16px 18px; }
+  .card.green { background: var(--a); border-color: var(--a); color: var(--p-deep); }
+  .card.warn { background: var(--warn-bg); border-color: #F0D88A; color: #6B4C00; }
+  .card.bad { background: var(--bad-bg); border-color: #F1C9C9; color: #7A2B2B; }
+  .q { font-size: 15px; font-weight: 600; color: var(--p); margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .row:last-child { border-bottom: none; }
+  .row .k { color: var(--muted); flex-shrink: 0; }
+  .row .v { font-weight: 600; text-align: right; word-break: break-word; }
+
+  /* [v4.1] Facts: tiny label on top, value under it. Reusable on every page. */
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; }
+  .fact { min-width: 0; }
+  .fact.full { grid-column: 1 / -1; }
+  .fact-k { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .fact-v { font-size: 18px; font-weight: 600; color: var(--p); line-height: 1.3; word-break: break-word; }
+  .fact-s { font-size: 14px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .fact.lead .fact-v { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 32px; letter-spacing: -.01em; line-height: 1.1; }
+  .facts + .facts { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+  /* Pass: the plan card, dark */
+  .pass { background: var(--p); border-color: var(--p); color: var(--cream); padding: 24px 22px; position: relative; overflow: hidden; }
+  .pass::after { content: ''; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(210,230,180,.08); }
+  .pass .fact-k { color: var(--a-deep); opacity: .8; }
+  .pass .fact-v { color: var(--cream); }
+  .pass .fact-s { color: rgba(250,246,238,.7); }
+  .pass .fact.lead .fact-v { color: var(--a); }
+  .pass .facts + .facts { border-top-color: rgba(250,246,238,.14); }
+  .pass-status { position: absolute; top: 22px; right: 20px; z-index: 1; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--a); color: var(--p); padding: 4px 10px; border-radius: var(--pill); }
+  .pass-status.off { background: rgba(250,246,238,.16); color: var(--cream); }
+
+  /* Slot tiles: one per pickup */
+  .slot { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .slot:last-child { border-bottom: none; padding-bottom: 0; }
+  .slot-date { flex-shrink: 0; width: 58px; height: 62px; border-radius: 14px; background: var(--cream-deep); color: var(--p); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .slot-date .d { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .slot-date .m { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-top: 5px; opacity: .75; }
+  .slot.next .slot-date { background: var(--a); }
+  .slot.past { opacity: .5; }
+  .slot-body { flex: 1; min-width: 0; }
+  .slot-body .t { font-weight: 600; color: var(--ink); display: block; }
+  .slot-body .s { font-size: 14px; color: var(--muted); display: block; }
+  .slot-tag { font-size: 12px; font-weight: 600; color: var(--ok); }
+
+  /* Numbered how-it-works list */
+  .how { list-style: none; margin: 0; padding: 0; counter-reset: how; }
+  .how li { counter-increment: how; position: relative; padding: 0 0 14px 40px; font-size: 15px; line-height: 1.5; }
+  .how li:last-child { padding-bottom: 0; }
+  .how li::before { content: counter(how); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--cream-deep); color: var(--p); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+
+  .opts { display: grid; gap: 10px; }
+  .opts.two { grid-template-columns: 1fr 1fr; }
+  .opts.three { grid-template-columns: repeat(3, 1fr); }
+  .opt { position: relative; display: block; text-align: left; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 14px 14px; transition: border-color .15s, background .15s, box-shadow .15s; }
+  .opt:hover { border-color: var(--p); }
+  .opt.on { border-color: var(--p); background: #FFFDF8; box-shadow: 0 0 0 3px rgba(100,60,60,.08); }
+  .opt .t { font-weight: 600; font-size: 15px; color: var(--ink); display: block; }
+  .opt .s { font-size: 13px; color: var(--muted); display: block; margin-top: 2px; }
+  .opt .badge { position: absolute; top: -9px; right: 10px; background: var(--p); color: var(--a); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: var(--pill); }
+  .opt.center { text-align: center; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--p); margin-bottom: 6px; }
+  .input, select.input, textarea.input { width: 100%; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: #fff; font-size: 16px; }
+  .input:focus { outline: none; border-color: var(--p); box-shadow: 0 0 0 4px rgba(100,60,60,.08); }
+  textarea.input { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px 22px; border-radius: var(--pill); font-weight: 600; font-size: 16px; text-decoration: none; transition: background .15s, opacity .15s, transform .15s; }
+  .btn-primary { background: var(--p); color: var(--a); box-shadow: 0 8px 24px rgba(100,60,60,.12); }
+  .btn-primary:hover:not(:disabled) { background: var(--p-deep); }
+  .btn-ghost { background: transparent; color: var(--p); border: 1.5px solid var(--p); }
+  .btn-ghost:hover:not(:disabled) { background: rgba(100,60,60,.06); }
+  .btn-soft { background: var(--cream-deep); color: var(--p); }
+  .btn-danger { background: var(--bad); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-sm { width: auto; padding: 9px 16px; font-size: 14px; }
+  .stack { display: grid; gap: 10px; }
+
+  .check { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--ink); cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--p); flex-shrink: 0; }
+
+  .code-row { display: flex; gap: 8px; }
+  .code-row .input { text-transform: uppercase; }
+  .code-msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .code-msg.ok { color: var(--ok); } .code-msg.bad { color: var(--bad); }
+
+  .total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 0; margin-top: 6px; border-top: 1px dashed var(--line); }
+  .total .k { font-weight: 600; color: var(--p); }
+  .total .v { font-size: 24px; font-weight: 700; color: var(--p); letter-spacing: -.02em; }
+
+  .notice { background: var(--warn-bg); border: 1px solid #F0D88A; border-radius: var(--r-md); padding: 12px 14px; font-size: 14px; color: #6B4C00; margin: 10px 0; }
+
+  .state { text-align: center; padding: 60px 0; color: var(--muted); }
+  .spinner { width: 18px; height: 18px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+  .fade { animation: fade .3s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .done-icon { width: 72px; height: 72px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; margin: 0 auto 18px; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(140%); background: var(--p); color: var(--a); padding: 13px 20px; border-radius: var(--pill); font-size: 14px; font-weight: 500; box-shadow: 0 12px 32px rgba(100,60,60,.25); opacity: 0; transition: transform .25s, opacity .25s; z-index: 50; max-width: 92vw; text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.bad { background: var(--bad); color: #fff; }
+
+  .foot { text-align: center; font-size: 13px; color: var(--muted); margin-top: 28px; }
+  @media (max-width: 380px) { h1 { font-size: 28px; } .opts.three { grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .opt { padding: 12px 8px; } }
+</style>
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="nav-logo" aria-label="Pressd home"><img src="/assets/logo-light.png" alt="Pressd" /></a>
+  <a href="/" class="nav-link">Home</a>
+</div></nav>
+
+<div class="wrap">
+
+  <div id="loading" class="state"><span class="spinner"></span>&nbsp; Loading…</div>
+  <div id="error" class="hidden">
+    <div class="card center">
+      <h2>We couldn't open this page</h2>
+      <p class="muted small" id="error-msg"></p>
+      <a class="btn btn-ghost" id="error-help" href="/support.html">Get help</a>
+    </div>
+  </div>
+  <div id="content" class="hidden">
+    <span class="eyebrow" id="stats"></span>
+    <h1>Welcome back, <em id="name">there</em></h1>
+    <p class="lede">Your laundry is due. Confirm the day, pay your pickup fee, and we'll come on schedule.</p>
+
+    <div class="card" id="facts-card"></div>
+
+    <div class="card">
+      <p class="q">Pickup day</p>
+      <div class="opts three" id="days"></div>
+      <div class="field" style="margin-top:16px;"><label for="other-date">Or pick another day</label><input type="date" id="other-date" class="input" /></div>
+      <div id="off" class="hidden">
+        <div class="notice" id="off-text"></div>
+        <label class="check" style="margin:8px 0 0;"><input type="checkbox" id="off-agree" /> <span>I understand and agree</span></label>
+      </div>
+      <p class="q" style="margin-top:18px;">Pickup time</p>
+      <div class="opts three" id="windows"></div>
+    </div>
+
+    <div class="card">
+      <p class="q">Discount code</p>
+      <div class="code-row"><input id="code" class="input" placeholder="Optional" autocomplete="off" /><button class="btn btn-soft btn-sm" id="apply">Apply</button></div>
+      <div class="code-msg" id="code-msg"></div>
+      <div class="row" style="margin-top:6px;"><span class="k">Pickup fee (<span id="zone"></span>)</span><span class="v" id="fee"></span></div>
+      <div class="row hidden" id="disc-row"><span class="k">Discount</span><span class="v" id="disc" style="color:var(--ok);"></span></div>
+      <div class="row hidden" id="credit-row"><span class="k">Referral credit</span><span class="v" id="credit" style="color:var(--ok);"></span></div>
+      <div class="total"><span class="k">Pay now</span><span class="v" id="total"></span></div>
+    </div>
+
+    <button class="btn btn-primary" id="pay">Pay and request pickup</button>
+    <p class="tiny muted center" style="margin-top:10px;">Secure payment via Paystack. <a id="manage" href="#">Manage your schedule</a></p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  const CFG = window.PRESSD_CONFIG || {};   // from /js/config.js, same file every Pressd page reads
+  const API = CFG.APPS_SCRIPT_URL || '';
+  const WHATSAPP = CFG.WHATSAPP_URL || 'https://wa.me/2348162373553';
+  const params = new URLSearchParams(location.search);
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+
+  async function api(action, data) {
+    if (!API) throw new Error('Pressd is not configured on this page. Please message us on WhatsApp.');
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action: action }, data || {})),
+    });
+    const j = await res.json();
+    if (j && j.ok === false) throw new Error(String(j.error || j.message || 'Something went wrong').replace(/^Error: /, ''));
+    return j;
+  }
+  function naira(n) { return n == null || isNaN(n) ? '' : '₦' + Math.round(Number(n)).toLocaleString('en-NG'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function track(event, data) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event }, data || {})); } catch (e) {} }   // GTM is loaded by /js/ui.js
+  function setStep(step) { try { const u = new URL(location.href); u.searchParams.set('step', step); history.pushState({ step: step }, '', u); } catch (e) {} }
+  let toastT;
+  function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+  function busy(btn, on, label) {
+    if (on) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> ' + (label || 'Working'); }
+    else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+  }
+  function show(id) { ['#loading', '#error', '#content'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); }); const el = $(id); if (el) el.classList.remove('hidden'); }
+  function fail(msg) { $('#error-msg').textContent = msg || 'Something went wrong.'; show('#error'); }
+
+  /* Dates: Lagos is UTC+1 all year. 'YYYY-MM-DD' strings throughout. */
+  const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const PICKUP_DAYS = [{ key: 'tue', num: 2, label: 'Tuesday' }, { key: 'thu', num: 4, label: 'Thursday' }, { key: 'sat', num: 6, label: 'Saturday' }];
+  const WINDOWS = [{ key: 'morning', label: 'Morning', time: '8–11 AM' }, { key: 'afternoon', label: 'Afternoon', time: '12–3 PM' }, { key: 'evening', label: 'Evening', time: '4–7 PM' }];
+  function ymdParts(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : null; }
+  function dowOf(s) { const p = ymdParts(s); return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay(); }
+  function addDaysYmd(s, n) { const p = ymdParts(s); const x = new Date(Date.UTC(p[0], p[1] - 1, p[2]) + n * 864e5); return x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0'); }
+  function dayLabel(s) { const p = ymdParts(s); return p ? DAY_NAMES[dowOf(s)] + ' ' + p[2] + ' ' + MONTHS[p[1] - 1] : ''; }
+  function shortLabel(s) { const p = ymdParts(s); return p ? DAY_NAMES[dowOf(s)].slice(0, 3) + ' ' + p[2] + ' ' + MONTHS[p[1] - 1].slice(0, 3) : ''; }
+  function isPickupDayYmd(s, days) { return (days || [2, 4, 6]).indexOf(dowOf(s)) !== -1; }
+  /* [v4.1] Facts template: facts([{ k: 'Label', v: 'Value', s: 'small line', full: true, lead: true }]) */
+  function facts(items) {
+    return '<div class="facts">' + items.filter(i => i && i.v).map(i =>
+      `<div class="fact${i.full ? ' full' : ''}${i.lead ? ' lead' : ''}"><div class="fact-k">${esc(i.k)}</div><div class="fact-v">${esc(i.v)}</div>${i.s ? `<div class="fact-s">${esc(i.s)}</div>` : ''}</div>`).join('') + '</div>';
+  }
+  function winParts(k) { const w = WINDOWS.find(x => x.key === k); return w || { label: '', time: '' }; }
+  /* Plan pass for Prime: P = { planName, frequencyLabel, priceFmt, pickupDayLabel, pickupWindow, nextBilling, cardLabel, address, area, statusLabel, statusOff } */
+  function primePass(P) {
+    const w = winParts(P.pickupWindow);
+    return (P.statusLabel ? `<span class="pass-status${P.statusOff ? ' off' : ''}">${esc(P.statusLabel)}</span>` : '')
+      + facts([{ k: 'Your plan', v: P.planName, s: [P.frequencyLabel, P.priceFmt ? P.priceFmt + ' a month' : ''].filter(Boolean).join(' \u00B7 '), full: true, lead: true }])
+      + facts([
+          { k: 'Pickup day', v: P.pickupDayLabel ? P.pickupDayLabel + 's' : '' },
+          { k: 'Pickup window', v: w.label, s: w.time },
+          { k: 'Next billing', v: P.nextBilling ? shortLabel(P.nextBilling) : (P.nextBillingText || ''), s: P.nextBilling ? P.priceFmt : '' },
+          { k: 'Card', v: P.cardLabel ? P.cardLabel.replace(/ ending /, ' \u2022\u2022 ') : '' },
+          { k: 'Pickups from', v: [P.address, P.area].filter(Boolean).join(', '), full: true },
+        ]);
+  }
+  /* Slot tile: slotTile('2026-12-17', 'Morning · 8–11 AM', rightHtml, 'next') */
+  function slotTile(ymd, sub, right, cls) {
+    const p = ymdParts(ymd); if (!p) return '';
+    return `<div class="slot ${cls || ''}"><div class="slot-date"><span class="d">${p[2]}</span><span class="m">${MONTHS[p[1] - 1].slice(0, 3)}</span></div>`
+      + `<div class="slot-body"><span class="t">${DAY_NAMES[dowOf(ymd)]}</span><span class="s">${sub || ''}</span></div>${right || ''}</div>`;
+  }
+  function windowLabel(k) { const w = WINDOWS.find(x => x.key === k); return w ? w.label + ' · ' + w.time : ''; }
+
+
+  const token = params.get('t') || '';
+  let C = null, discount = { code: '', amount: 0, message: '' };
+  const S = { date: '', window: 'morning' };
+
+  function nextPickupDays(from, n) { const out = []; let d = from; while (out.length < n) { if (isPickupDayYmd(d, C.pickupDays)) out.push(d); d = addDaysYmd(d, 1); } return out; }
+  function render() {
+    let quick = nextPickupDays(C.minDate, 6);
+    if (S.date && quick.indexOf(S.date) === -1 && isPickupDayYmd(S.date, C.pickupDays)) { quick.pop(); quick.push(S.date); }
+    quick = quick.sort();
+    $('#days').innerHTML = quick.map(d => `<button type="button" class="opt center ${S.date === d ? 'on' : ''}" data-d="${d}">${d === C.schedule.nextDue ? '<span class="badge">Due</span>' : ''}<span class="t">${shortLabel(d).split(' ')[0]}</span><span class="s">${shortLabel(d).split(' ').slice(1).join(' ')}</span></button>`).join('');
+    $$('#days .opt').forEach(b => b.onclick = () => { S.date = b.dataset.d; $('#other-date').value = ''; render(); });
+    $('#windows').innerHTML = WINDOWS.map(w => `<button type="button" class="opt center ${S.window === w.key ? 'on' : ''}" data-w="${w.key}"><span class="t">${w.label}</span><span class="s">${w.time}</span></button>`).join('');
+    $$('#windows .opt').forEach(b => b.onclick = () => { S.window = b.dataset.w; render(); });
+    const off = S.date && !isPickupDayYmd(S.date, C.pickupDays);
+    $('#off').classList.toggle('hidden', !off);
+    if (off) $('#off-text').textContent = 'Our pickup days are Tuesday, Thursday and Saturday. If we can come on ' + dayLabel(S.date) + ", we'll let you know before then. If not, we'll come on the next pickup day after it.";
+    const amt = Math.min(discount.amount, C.pickupFee);
+    const credit = Math.min(C.credit || 0, C.pickupFee - amt);
+    const due = C.pickupFee - amt - credit;
+    $('#fee').textContent = naira(C.pickupFee);
+    $('#disc-row').classList.toggle('hidden', !amt);
+    $('#disc').textContent = '-' + naira(amt);
+    $('#credit-row').classList.toggle('hidden', !credit);
+    $('#credit').textContent = '-' + naira(credit);
+    $('#total').textContent = naira(due);
+    $('#pay').textContent = (due > 0 ? 'Pay ' + naira(due) : 'Request pickup') + (S.date ? ' · pickup ' + shortLabel(S.date) : '');
+    $('#pay').disabled = !S.date || (off && !$('#off-agree').checked);
+  }
+  $('#other-date').addEventListener('change', e => { if (e.target.value) { S.date = e.target.value; render(); } });
+  $('#off-agree').addEventListener('change', render);
+
+  async function checkCode() {
+    const code = $('#code').value.trim(), msg = $('#code-msg');
+    if (!code) { discount = { code: '', amount: 0 }; msg.textContent = ''; return render(); }
+    msg.className = 'code-msg'; msg.textContent = 'Checking...';
+    try {
+      const r = await api('validateDiscount', { code: code, context: 'order', pickupFee: C.pickupFee, laundryAmount: 0, pickupOnly: true });
+      discount = r.valid ? { code: r.code, amount: r.amount } : { code: '', amount: 0 };
+      msg.className = 'code-msg ' + (r.valid ? 'ok' : 'bad'); msg.textContent = r.message;
+      if (r.valid) track('discount_applied', { code: r.code, context: 'rebook' });
+    } catch (e) { msg.className = 'code-msg bad'; msg.textContent = e.message; }
+    render();
+  }
+  $('#apply').addEventListener('click', checkCode);
+  $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') checkCode(); });
+  let codeT; $('#code').addEventListener('input', () => { clearTimeout(codeT); if ($('#code').value.trim().length >= 4) codeT = setTimeout(checkCode, 700); });
+
+  $('#pay').addEventListener('click', async () => {
+    const btn = $('#pay'); busy(btn, true, 'Opening secure payment');
+    try {
+      const r = await api('createRebookOrder', { t: token, date: S.date, window: S.window, acceptOffDay: $('#off-agree').checked, discountCode: discount.code });
+      track('rebook_checkout_started', { value: r.total, currency: 'NGN' });
+      if (r.paymentLink) { location.href = r.paymentLink; return; }
+      location.href = '/thank-you/payment/?order=' + encodeURIComponent(r.orderId);   // fully covered: nothing to pay
+    } catch (e) { busy(btn, false); toast(e.message, true); }
+  });
+
+  (async () => {
+    if (!token) return fail('This link is missing its code. Use the link from your Pressd email.');
+    try {
+      C = await api('getRebookContext', { t: token, d: params.get('d') || '' });
+      $('#name').textContent = C.customer.firstName;
+      const n = C.stats.totalOrders;
+      $('#stats').textContent = (n ? n + ' order' + (n === 1 ? '' : 's') + ' with Pressd' : 'Pressd') + (C.stats.lastOrderLabel ? ' \u00B7 last on ' + C.stats.lastOrderLabel : '');
+      $('#facts-card').innerHTML = facts([
+        { k: 'Pickup from', v: [C.customer.address, C.customer.area].filter(Boolean).join(', '), full: true },
+        { k: 'Service', v: 'Pickup and delivery', s: 'Your laundry is billed after we weigh it.', full: true },
+      ]);
+      $('#zone').textContent = C.customer.zone === 'island' ? 'Island' : 'Mainland';
+      $('#manage').href = C.manageUrl;
+      S.date = C.schedule.nextDue;
+      if (WINDOWS.some(w => w.key === C.customer.window)) S.window = C.customer.window;
+      const code = params.get('code'); if (code) { $('#code').value = code; }
+      render(); show('#content');
+      if (code) checkCode();
+    } catch (e) { fail(e.message); }
+  })();
+
+</script>
+</body>
+</html>
