@@ -311,6 +311,19 @@
     transition: background .15s, opacity .15s;
   }
   .ready-btn:hover:not(:disabled) { background: #4a7332; }
+  .ready-btn.armed { background: var(--brand-warning); }
+  /* [v5.1] */
+  .tag-due { background: #fff; border: 1px solid var(--brand-line); color: var(--brand-ink); text-transform: none; letter-spacing: .01em; }
+  .tag-due-today { background: var(--brand-warning-bg); color: var(--brand-warning); text-transform: none; letter-spacing: .01em; }
+  .tag-due-late { background: var(--brand-danger-bg); color: var(--brand-danger); text-transform: none; letter-spacing: .01em; }
+  .cost-input-wrap input { min-width: 0; width: 100%; }   /* the box was wider than the card on phones, pushing the ₦ out of view */
+  .cost-input-wrap input:focus-visible { outline: none; }   /* the box itself already turns maroon on focus */
+  .cost-hint { font-size: 13px; color: var(--brand-muted); margin-top: 8px; }
+  .filter-bar { position: sticky; top: var(--topbar-h, 64px); z-index: 5; background: var(--brand-cream); padding-top: 8px; margin-top: -8px; }
+  .filter-pill { min-height: 40px; }
+  .filter-pill.has-work:not(.active) { background: var(--brand-warning-bg); border-color: var(--brand-warning); color: var(--brand-warning); font-weight: 600; }
+  .icon-btn { width: 44px; height: 44px; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
   .ready-btn:disabled { opacity: .5; cursor: not-allowed; }
 
   .toast {
@@ -407,7 +420,11 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
 
-  let passcode = sessionStorage.getItem(STORAGE_KEY) || '';
+  // [v5.1] Stays signed in on this phone until Log out (falls back quietly if storage is blocked)
+  const store = { getItem: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  setItem: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+                  removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} } };
+  let passcode = store.getItem(STORAGE_KEY) || '';
   let allOrders = [];
   let activeFilter = 'all';   // FIX: default to 'all' so the laundry guy sees everything sorted by urgency
   let expandedId = null;
@@ -439,7 +456,26 @@
     $('#gate').classList.add('hidden');
     $('#app').classList.remove('hidden');
     loadQueue();
+    const tb = document.querySelector('.topbar');
+    if (tb) document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
   }
+
+  /* [v5.1] Quiet refresh every 2 minutes, and when he comes back to the page.
+     Skipped while a card is open so nothing he is typing gets wiped. */
+  let lastLoad = 0;
+  async function quietRefresh(force) {
+    if (!passcode || $('#app').classList.contains('hidden') || document.visibilityState !== 'visible') return;
+    if (expandedId && !force) return;
+    const before = new Set(allOrders.map(o => o.orderId + ':' + classifyOrder(o)));
+    const hadNew = allOrders.filter(o => classifyOrder(o) === 'new').length;
+    await loadQueue();
+    const nowNew = allOrders.filter(o => classifyOrder(o) === 'new').length;
+    if (before.size && nowNew > hadNew) showToast(nowNew - hadNew === 1 ? 'A new order just arrived' : (nowNew - hadNew) + ' new orders just arrived', 'success');
+  }
+  setInterval(() => quietRefresh(false), 120000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastLoad > 60000) quietRefresh(false);
+  });
 
   async function tryLogin(code) {
     try {
@@ -462,7 +498,7 @@
     btn.disabled = false; btn.textContent = 'Continue';
     if (ok) {
       passcode = code;
-      sessionStorage.setItem(STORAGE_KEY, code);
+      store.setItem(STORAGE_KEY, code);
       $('#gate-error').textContent = '';
       showApp();
     } else {
@@ -477,7 +513,7 @@
 
   $('#logout-btn').addEventListener('click', () => {
     passcode = '';
-    sessionStorage.removeItem(STORAGE_KEY);
+    store.removeItem(STORAGE_KEY);
     $('#passcode-input').value = '';
     showGate();
   });
@@ -491,7 +527,7 @@
     const data = await res.json();
     if (data && data.error && /Invalid passcode/i.test(data.error)) {
       passcode = '';
-      sessionStorage.removeItem(STORAGE_KEY);
+      store.removeItem(STORAGE_KEY);
       showGate();
       throw new Error('Session expired');
     }
@@ -541,14 +577,14 @@
     }
     if (o.loadEnabled && o.careEnabled) {
       const n = o.loads || 1;
-      return { label: `${n} load + ${fmtNaira(o.careTabPrepaid)} care tab`, cls: 'tag-service' };
+      return { label: `${n} load${n > 1 ? 's' : ''} + Wash + Iron`, cls: 'tag-service' };
     }
     if (o.loadEnabled) {
       const n = o.loads || 1;
       return { label: `Wash + Fold · ${n} load${n > 1 ? 's' : ''}`, cls: 'tag-service' };
     }
     if (o.careEnabled) {
-      return { label: `Wash + Iron · ${fmtNaira(o.careTabPrepaid)} tab`, cls: 'tag-service' };
+      return { label: 'Wash + Iron', cls: 'tag-service' };
     }
     return { label: 'Mixed laundry', cls: 'tag-service' };
   }
@@ -575,6 +611,7 @@
       const data = await callBackend('getLaundryQueue');
       const q = data.queue || { headsUp: [], active: [], inProgress: [] };
       allOrders = [...q.active, ...q.inProgress, ...q.headsUp];
+      lastLoad = Date.now();
       renderFilters();
       renderQueue();
       updateSubtitle();
@@ -605,7 +642,7 @@
       const isActive = activeFilter === f.key;
       const count = counts[f.key] || 0;
       return `
-        <button class="filter-pill ${isActive ? 'active' : ''}" data-filter="${f.key}">
+        <button class="filter-pill ${isActive ? 'active' : ''}${(f.key === 'new' || f.key === 'paid') && count ? ' has-work' : ''}" data-filter="${f.key}">
           ${escapeHtml(f.label)} <span class="count">${count}</span>
         </button>
       `;
@@ -690,8 +727,27 @@
         submitCost(f.dataset.orderId, f);
       });
     });
+    $$('.cost-form input[name="finalCost"]').forEach(inp => {
+      const sync = () => {
+        const v = Number(inp.value);
+        const lbl = inp.form.querySelector('.submit-btn .btn-label');
+        if (lbl) lbl.textContent = v > 0 ? 'Send ' + fmtNaira(v) + ' to admin' : 'Send cost to admin';
+      };
+      inp.addEventListener('input', sync); sync();
+    });
     $$('.ready-btn-trigger').forEach(b => {
-      b.addEventListener('click', () => markReady(b.dataset.orderId));
+      b.addEventListener('click', () => {
+        // [v5.1] One tap arms it, the second tap sends. Stops a stray tap from emailing the customer.
+        if (!b.classList.contains('armed')) {
+          b.classList.add('armed');
+          b.querySelector('.btn-label').textContent = 'Tap again to confirm it is ready';
+          clearTimeout(b._t);
+          b._t = setTimeout(() => { b.classList.remove('armed'); b.querySelector('.btn-label').textContent = 'Mark ready for delivery →'; }, 5000);
+          return;
+        }
+        clearTimeout(b._t);
+        markReady(b.dataset.orderId);
+      });
     });
   }
 
@@ -707,6 +763,18 @@
         }, 50);
       }
     }
+  }
+
+  /* [v5.1] The customer is promised delivery within 72 hours of pickup */
+  function dueTag(o, bucket) {
+    if (!o.pickupDate || bucket === 'coming') return '';
+    const due = new Date(new Date(o.pickupDate).getTime() + 72 * 3600 * 1000);
+    if (isNaN(due.getTime())) return '';
+    const day = d => d.toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+    const today = day(new Date()), d = day(due);
+    if (d < today) return '<span class="tag tag-due-late">Overdue · was due ' + escapeHtml(fmtDate(due.toISOString())) + '</span>';
+    if (d === today) return '<span class="tag tag-due-today">Due back today</span>';
+    return '<span class="tag tag-due">Due back ' + escapeHtml(fmtDate(due.toISOString())) + '</span>';
   }
 
   function orderCardHtml(o) {
@@ -737,6 +805,7 @@
         <div class="tags-row">
           <span class="tag ${serviceTag.cls}">${escapeHtml(serviceTag.label)}</span>
           <span class="tag ${statusTag.cls}">${escapeHtml(statusTag.label)}</span>
+          ${dueTag(o, bucket)}
         </div>
         ${detailHtml}
       </div>
@@ -754,7 +823,7 @@
   function newOrderDetail(o) {
     const summary = describeWhatWasOrdered(o);
     const notes = (o.pickupNotes && o.pickupNotes.trim())
-      ? `<div class="notes-block"><div class="notes-label">Pickup notes</div>${escapeHtml(o.pickupNotes)}</div>`
+      ? `<div class="notes-block"><div class="notes-label">Notes for this order</div>${escapeHtml(o.pickupNotes)}</div>`
       : '';
     return `
       <div class="order-detail">
@@ -768,10 +837,11 @@
               <span class="currency">₦</span>
               <input type="number" name="finalCost" min="0" step="any" placeholder="0" inputmode="numeric" value="${o.finalLaundryCost > 0 ? o.finalLaundryCost : ''}" required />
             </div>
-            <textarea name="laundryNote" class="notes-textarea" placeholder="Notes for admin (optional): heavy stains, missing items, special handling…" rows="2"></textarea>
+            <div class="cost-hint">Check the amount before sending. You cannot change it after.</div>
+            <textarea name="laundryNote" class="notes-textarea" placeholder="Note for admin (optional): heavy stains, missing items, special handling" rows="2"></textarea>
           </div>
           <button type="submit" class="submit-btn">
-            <span class="btn-label">Send to admin for review</span>
+            <span class="btn-label">Send cost to admin</span>
           </button>
         </form>
       </div>
@@ -782,6 +852,7 @@
     return `
       <div class="order-detail">
         <div class="detail-row"><span class="key">Picked up</span><span class="val">${fmtDate(o.pickupDate)}</span></div>
+        ${o.finalLaundryCost > 0 ? `<div class="detail-row"><span class="key">Your cost</span><span class="val">${fmtNaira(o.finalLaundryCost)}</span></div>` : ''}
         ${o.laundryNote ? `<div class="notes-block"><div class="notes-label">Your note to admin</div>${escapeHtml(o.laundryNote)}</div>` : ''}
         <p style="font-size:13px; color:var(--brand-muted); margin:14px 0 0; text-align:center;">
           ${o.costStatus === 'pending_review' ? 'Admin is reviewing your submission.' : 'Customer has been invoiced. Keep working, and mark ready as soon as the laundry is done.'}
@@ -794,6 +865,7 @@
     return `
       <div class="order-detail">
         <div class="detail-row"><span class="key">Picked up</span><span class="val">${fmtDate(o.pickupDate)}</span></div>
+        ${o.finalLaundryCost > 0 ? `<div class="detail-row"><span class="key">Your cost</span><span class="val">${fmtNaira(o.finalLaundryCost)}</span></div>` : ''}
         ${o.laundryNote ? `<div class="notes-block"><div class="notes-label">Your note to admin</div>${escapeHtml(o.laundryNote)}</div>` : ''}
         <p style="font-size:13px; color:var(--brand-muted); margin:14px 0 0; text-align:center;">
           Customer has been billed and is yet to pay. You can keep working and mark ready when done.
@@ -809,6 +881,7 @@
     return `
       <div class="order-detail">
         <div class="detail-row"><span class="key">Picked up</span><span class="val">${fmtDate(o.pickupDate)}</span></div>
+        ${o.finalLaundryCost > 0 ? `<div class="detail-row"><span class="key">Your cost</span><span class="val">${fmtNaira(o.finalLaundryCost)}</span></div>` : ''}
         ${o.laundryNote ? `<div class="notes-block"><div class="notes-label">Your note to admin</div>${escapeHtml(o.laundryNote)}</div>` : ''}
         <p style="font-size:13px; color:var(--brand-success); margin:14px 0 0; text-align:center; font-weight:500;">
           Customer is fully paid. Mark ready as soon as the laundry is done.
@@ -823,7 +896,7 @@
   function describeWhatWasOrdered(o) {
     const parts = [];
     if (o.loadEnabled) parts.push((o.loads || 1) + ' Load' + ((o.loads || 1) > 1 ? 's' : '') + ' (Wash + Fold)');
-    if (o.careEnabled) parts.push('Care tab ' + fmtNaira(o.careTabPrepaid) + ' (Wash + Iron)');
+    if (o.careEnabled) parts.push('Wash + Iron items');
     if (o.pickupOnly) parts.push('Pickup-only · estimate the cost');
     if (!parts.length) parts.push('Mixed laundry');
     return parts.join(' · ');
@@ -845,7 +918,7 @@
       expandedId = null;
       await loadQueue();
     } catch (err) {
-      btn.disabled = false; lbl.textContent = 'Send to admin for review';
+      btn.disabled = false; lbl.textContent = 'Send ' + fmtNaira(finalCost) + ' to admin';
       showToast(err.message || 'Save failed', 'error');
     }
   }
@@ -885,7 +958,7 @@
       if (ok) showApp();
       else {
         passcode = '';
-        sessionStorage.removeItem(STORAGE_KEY);
+        store.removeItem(STORAGE_KEY);
         showGate();
       }
     });
