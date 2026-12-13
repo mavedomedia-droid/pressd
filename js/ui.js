@@ -228,8 +228,7 @@
             '<li><a href="' + h('#faq') + '">FAQ</a></li>' +
           '</ul></div>' +
           '<div><h4>Support</h4><ul>' +
-            '<li><a href="' + esc(CFG.WHATSAPP_URL) + '" target="_blank" rel="noopener">WhatsApp us</a></li>' +
-            '<li><a href="' + esc(CFG.TELEGRAM_BOT) + '" target="_blank" rel="noopener">Chat with Donut</a></li>' +
+            '<li><a href="' + (P.SUPPORT || '/support.html') + '">Support</a></li>' +
             '<li><a href="mailto:' + esc(CFG.SUPPORT_EMAIL) + '">' + esc(CFG.SUPPORT_EMAIL) + '</a></li>' +
           '</ul></div>' +
         '</div>' +
