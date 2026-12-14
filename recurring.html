@@ -310,9 +310,9 @@
   }
   function renderPrime() {
     const card = $('#prime-card');
-    if (state.freq < 2) {
+    if (!ctx.primePrices || !ctx.primePrices[state.freq]) {
       $('#prime-title').textContent = 'Subscription-based pickup for your laundry';
-      $('#prime-text').textContent = 'Prime starts from twice a month. Pick twice or more above to see your price.';
+      $('#prime-text').textContent = 'Pick how often above to see your Prime price.';
       $('#prime-price').textContent = ''; $('#prime-save').textContent = '';
       $('#go-prime').disabled = true;
       return;
