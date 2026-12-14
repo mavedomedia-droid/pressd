@@ -313,13 +313,13 @@
     'Lekki': 'island', 'Victoria Island': 'island', 'Ikoyi': 'island', 'Ikate': 'island', 'Ajah': 'island' };
   let Q = null, discount = { code: '', amount: 0 }, cold = { ready: false, customer: null };
   const S = {
-    freq: [2, 3, 4].indexOf(+params.get('freq')) !== -1 ? +params.get('freq') : 2,
+    freq: [1, 2, 3, 4].indexOf(+params.get('freq')) !== -1 ? +params.get('freq') : 2,
     day: PICKUP_DAYS.some(d => d.key === params.get('day')) ? params.get('day') : 'thu',
     window: WINDOWS.some(w => w.key === params.get('window')) ? params.get('window') : 'morning',
     zone: params.get('zone') === 'island' ? 'island' : 'mainland',
     first: '',
   };
-  const FREQ_WORDS = { 2: 'twice a month', 3: '3 times a month', 4: 'every week' };
+  const FREQ_WORDS = { 1: 'once a month', 2: 'twice a month', 3: '3 times a month', 4: 'every week' };
   const price = () => Q.prices[S.zone][S.freq];
   const fee = () => Q.pickupFees[S.zone];
 
@@ -327,11 +327,11 @@
     const p = price(), raw = fee() * S.freq;
     $('#headline').innerHTML = 'You do laundry ' + FREQ_WORDS[S.freq] + '. <em>' + esc(Q.tierNames[S.freq]) + '</em> is made for you.';
     $('#subline').textContent = raw > p ? "You're saving " + naira(raw - p) + ' a month on pickups, and we come on schedule.' : 'We come on schedule, every time.';
-    $('#plans').innerHTML = [2, 3, 4].map(f => {
+    $('#plans').innerHTML = [1, 2, 3, 4].map(f => {
       const pf = Q.prices[S.zone][f], rf = fee() * f;
       return `<button type="button" class="opt ${S.freq === f ? 'on' : ''}" data-f="${f}">${f === 2 ? '<span class="badge">Most popular</span>' : ''}
         <span class="t">${esc(Q.tierNames[f])} <span style="float:right;">${naira(pf)}<span class="s" style="display:inline;"> /mo</span></span></span>
-        <span class="s">${f} pickups a month${rf > pf ? ' \u00B7 save ' + naira(rf - pf) : ''}</span></button>`;
+        <span class="s">${f} pickup${f > 1 ? 's' : ''} a month${rf > pf ? ' \u00B7 save ' + naira(rf - pf) : ''}</span></button>`;
     }).join('');
     $('#days').innerHTML = PICKUP_DAYS.map(d => `<button type="button" class="opt center ${S.day === d.key ? 'on' : ''}" data-d="${d.key}"><span class="t">${d.label.slice(0, 3)}</span></button>`).join('');
     $('#windows').innerHTML = WINDOWS.map(w => `<button type="button" class="opt center ${S.window === w.key ? 'on' : ''}" data-w="${w.key}"><span class="t">${w.label}</span><span class="s">${w.time}</span></button>`).join('');
